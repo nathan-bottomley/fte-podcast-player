@@ -29,6 +29,19 @@ Then serve `node_modules/fte-podcast-player/podcast-player.js` to the browser an
 
 `<podcast-player>` wraps an `<audio controls>` element whose source is the audio file, and an optional element with a `data-player-title` attribute: the content of this element serves as the episode title. From that markup, it creates a custom themable player UI. If the script fails to load, the browser will fall back to its default audio player.
 
+To show the artist and an image in the player, add them as elements:
+
+```html
+<podcast-player duration="4062.1">
+  <img data-player-artwork src="/img/podcast-logo.jpg" alt="" width="96" height="96">
+  <p data-player-title>Episode title</p>
+  <p data-player-artist>Podcast name</p>
+  <audio controls preload="none"><source src="…" type="audio/mpeg"></audio>
+</podcast-player>
+```
+
+The image appears at the left, beside the title and the artist. The artist appears below the title, in smaller, lighter text. Both are optional. When there's an image, the player moves the title and artist into a wrapper beside it, and it doesn't matter what order you write them in. If you only want them on the lock screen and not in the player, use the `artist` and `artwork` attributes instead (see [Media Session](#media-session)).
+
 The player has a play/pause button, skip back and skip forward buttons, a seek slider with the current time and duration, a mute button, a volume slider (where the browser allows volume to be set), and a playback speed button.
 
 ## Attributes
@@ -42,8 +55,8 @@ The `<podcast-player>` element supports the following attributes:
 | `skip-back` | Seconds skipped by the back button (default 10) |
 | `skip-forward` | Seconds skipped by the forward button (default 30) |
 | `remember-speed` | Boolean. Saves the playback speed in the browser's `localStorage` when the person listening changes it, and applies it to every player on the site that has this attribute. A saved speed that isn't one of the player's `playback-rates` is ignored. Nothing is stored without it |
-| `artist` | Name shown under the title by the media session, usually the name of the podcast |
-| `artwork` | URL of the image shown by the media session. A relative URL is resolved against the page's address |
+| `artist` | Name shown under the title by the media session, usually the name of the podcast. It isn't shown in the player: for that, use a `[data-player-artist]` element |
+| `artwork` | URL of the image shown by the media session. A relative URL is resolved against the page's address. It isn't shown in the player: for that, use a `[data-player-artwork]` image |
 
 All these attributes are optional. Attributes are read once, when the player connects, so changing them later has no effect. The exceptions are `duration`, which is read whenever it's needed and is used only until the audio reports its own duration, and `artist` and `artwork`, which are read each time the player starts playing.
 
@@ -58,6 +71,7 @@ All these attributes are optional. Attributes are read once, when the player con
 
 The player is designed to be accessible. It uses native `<button>` and `<input type="range">` elements, so that keyboard navigation works, and its controls are labelled for people using screen readers.
 
+- Give the `[data-player-artwork]` image `alt=""`. The title and artist already say what the player is, so announcing the image as well would only repeat it.
 - The player has `role="group"`. You can set `aria-label` or `aria-labelledby` on the player yourself. If you don't, the group is named from the content of the `[data-player-title]` element, or `"Audio player"` if there isn't one.
 - Buttons announce their state (Play/Pause, mute on/off) and have a default minimum 44px target size.
 - The seek slider uses `aria-valuetext` to describe the current position in the audio and the audio's total duration (`"1:23 of 45:00"`).
@@ -73,6 +87,8 @@ The player uses [the page's media session][] to drive the lock-screen and notifi
 
 The title is the content of the `[data-player-title]` element or, if there isn't one, the `aria-label` that you set on the player.
 
+The artist and artwork come from the `[data-player-artist]` text and the `[data-player-artwork]` image, if you've added them to the player. Otherwise they come from the `artist` and `artwork` attributes. This lets you give the media session metadata without showing it on the page. If you supply both, the element wins.
+
 [the page's media session]: https://developer.mozilla.org/en-US/docs/Web/API/Media_Session_API
 
 ## Styling
@@ -83,6 +99,10 @@ Each part of the player has its own `data-player-…` attribute to select it:
 
 | Selector | Element |
 | --- | --- |
+| `[data-player-artwork]` | The image, if you've added one |
+| `[data-player-artist]` | The artist, if you've added one |
+| `[data-player-header]` | The row that holds the image and the text, added only when there's an image |
+| `[data-player-text]` | Wraps the title and artist in that row |
 | `[data-player-controls]` | The row that holds all the controls |
 | `[data-player-back]` | The skip back button |
 | `[data-player-play]` | The play/pause button |
@@ -97,7 +117,7 @@ Each part of the player has its own `data-player-…` attribute to select it:
 | `[data-player-status]` | The visually hidden live region that announces speed changes |
 | `[data-player-error]` | The message "Audio failed to load", which is empty (and not displayed) unless the audio has failed |
 
-`data-player-title` is the one attribute that you add yourself, to your own title element.
+`data-player-title`, `data-player-artist` and `data-player-artwork` are the attributes that you add yourself, to your own elements.
 
 The player also sets two attributes on `<podcast-player>`: `playing` while audio plays and `buffering` while it waits for data, for example `article:has(podcast-player[playing])`. These report state. Setting them yourself does nothing.
 
@@ -124,6 +144,10 @@ These custom properties can be set on `podcast-player` or any ancestor:
 | `--player-padding-inline` | side padding inside the player: around the title and the time, and beside the seek and volume sliders, so their left edges line up (default 0.5rem) |
 | `--player-padding-block` | top and bottom padding of the title (default 0.25rem) |
 | `--player-title-font-size` | size of the `[data-player-title]` text (default 0.875rem) |
+| `--player-artist-font-size` | size of the `[data-player-artist]` text (default 0.75rem) |
+| `--player-artist-color` | colour of the `[data-player-artist]` text (default the text colour, at 70% strength) |
+| `--player-artwork-size` | width and height of the `[data-player-artwork]` image (default 3.5rem) |
+| `--player-artwork-radius` | corner radius of the image (default half of `--player-radius`) |
 | `--player-controls-font-size` | size of the time and speed text in the controls row (default 0.875rem) |
 | `--player-skip-number-scale` | multiplier for the numbers on the skip icons (default 1). Use it if your font's digits run large or small. Stay between about 0.8 and 1.2: any larger and the digits start to meet the arrow's tail |
 
@@ -137,6 +161,8 @@ podcast-player:not(:defined) {
   min-block-size: 3.5rem; /* the height of your built player */
 }
 ```
+
+If you use a `[data-player-artwork]` image, give it `width` and `height` attributes too, so the player doesn't grow when the image loads.
 
 Don't hide the audio element this way. If the script fails to load, it is the player people are left with.
 

@@ -127,6 +127,7 @@ class PodcastPlayer extends HTMLElement {
 
     this.#authorLabel = this.getAttribute('aria-label')
     this.setAttribute('role', 'group')
+    this.#groupHeader()
     this.#labelGroup()
     this.#renderControls()
     this.#setUpPlayback()
@@ -136,6 +137,25 @@ class PodcastPlayer extends HTMLElement {
     this.#setUpSpeed()
     this.#setUpMediaSession()
     this.#built = true
+  }
+
+  // With an image, put it and the title and artist in a row, whatever order they were written in
+  #groupHeader () {
+    const artwork = this.querySelector('[data-player-artwork]')
+    if (!artwork) return
+
+    const header = document.createElement('div')
+    header.dataset.playerHeader = ''
+    const text = document.createElement('div')
+    text.dataset.playerText = ''
+    const title = this.querySelector(':scope > [data-player-title]')
+    const artist = this.querySelector(':scope > [data-player-artist]')
+    text.append(...[title, artist].filter(Boolean))
+
+    // The image may sit inside a wrapper of the site's making, such as a <picture>
+    const image = [...this.children].find(child => child.contains(artwork))
+    image.before(header)
+    header.append(image, text)
   }
 
   #labelGroup () {
@@ -369,12 +389,13 @@ class PodcastPlayer extends HTMLElement {
   #claimMediaSession () {
     const mediaSession = navigator.mediaSession
     const audio = this.#audio
-    const artwork = this.getAttribute('artwork')
+    const artworkImage = this.querySelector('[data-player-artwork]')
+    const artwork = artworkImage?.currentSrc || artworkImage?.src || this.getAttribute('artwork')
 
     PodcastPlayer.#currentPlayer = this
     mediaSession.metadata = new MediaMetadata({
       title: this.querySelector('[data-player-title]')?.textContent.trim() || this.#authorLabel || '',
-      artist: this.getAttribute('artist') ?? '',
+      artist: this.querySelector('[data-player-artist]')?.textContent.trim() || this.getAttribute('artist') || '',
       artwork: artwork ? [{ src: artwork }] : []
     })
 
@@ -453,6 +474,10 @@ const componentStyles = /* css */ `
     --_title-font-size: var(--player-title-font-size, 0.875rem);
     --_controls-font-size: var(--player-controls-font-size, 0.875rem);
     --_skip-number-scale: var(--player-skip-number-scale, 1);
+    --_artwork-size: var(--player-artwork-size, 3.5rem);
+    --_artwork-radius: var(--player-artwork-radius, calc(var(--_radius) / 2));
+    --_artist-color: var(--player-artist-color, color-mix(in srgb, var(--_text) 70%, transparent));
+    --_artist-font-size: var(--player-artist-font-size, 0.75rem);
 
     display: block;
     inline-size: 100%;
@@ -475,6 +500,40 @@ const componentStyles = /* css */ `
     margin: 0;
     padding: var(--_padding-block) var(--_padding-inline);
     font-size: var(--_title-font-size);
+  }
+
+  /* The site's own artist element, under the title */
+  podcast-player [data-player-artist] {
+    margin: 0;
+    padding: 0 var(--_padding-inline) var(--_padding-block);
+    color: var(--_artist-color);
+    font-size: var(--_artist-font-size);
+  }
+
+  /* With an image, the player wraps it and the text in a header row */
+  podcast-player [data-player-header] {
+    display: flex;
+    align-items: center;
+    padding: var(--_padding-block) 0 var(--_padding-block) var(--_padding-inline);
+  }
+
+  podcast-player [data-player-artwork] {
+    flex: none;
+    inline-size: var(--_artwork-size);
+    block-size: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--_artwork-radius);
+  }
+
+  podcast-player [data-player-text] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* The header's padding gives the block spacing, so the text centres on the image */
+  podcast-player [data-player-text] > * {
+    padding-block: 0;
   }
 
   podcast-player [data-player-controls] {

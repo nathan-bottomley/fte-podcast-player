@@ -2,6 +2,13 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.3.0 (2026-11-29)
+
+### Added
+
+- A `[data-player-artwork]` image and a `[data-player-artist]` element. If you add them, the player shows the image at the left, beside the title, and the artist below the title in smaller, lighter text. The media session uses them too, ahead of the `artist` and `artwork` attributes, which still work for metadata that isn't shown in the player. When there's an image, the player wraps it and the title and artist in a `[data-player-header]` row, so the title and artist move in the DOM.
+- The `--player-artist-font-size`, `--player-artist-color`, `--player-artwork-size` and `--player-artwork-radius` custom properties.
+
 ## 0.2.4 (2026-11-28)
 
 ### Fixed
