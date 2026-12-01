@@ -127,14 +127,14 @@ These custom properties can be set on `podcast-player` or any ancestor:
 
 | Property | Controls |
 | --- | --- |
-| `--player-accent-color` | focus ring, seek thumb, and the filled part of the seek slider unless `--player-track-fill-color` is set |
+| `--player-accent-color` | focus ring, seek thumb, and the filled part of the seek slider unless `--player-track-fill-color` is set (defaults to the text colour) |
 | `--player-background-color` | background |
-| `--player-text-color` | text and icons |
-| `--player-track-color` | seek and volume slider grooves, the unfilled part |
+| `--player-text-color` | text and icons. The default accent, track, border and hover colours are all mixed from this, so setting it alone gives a matching set |
+| `--player-track-color` | seek and volume slider grooves, the unfilled part (default 25% of the text colour) |
 | `--player-track-fill-color` | filled part of the seek and volume sliders (defaults to the accent) |
 | `--player-track-border-color` | a 1px outline around the seek and volume slider tracks (default transparent) |
-| `--player-border-color` | border |
-| `--player-hover-background-color` | button hover background |
+| `--player-border-color` | border (default 30% of the text colour) |
+| `--player-hover-background-color` | button hover background (default 10% of the text colour) |
 | `--player-font-family` | font |
 | `--player-icon-size` | icon size |
 | `--player-touch-size` | minimum button size (default 44px) |

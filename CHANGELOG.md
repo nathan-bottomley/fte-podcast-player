@@ -2,6 +2,16 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## Unreleased
+
+### Changed
+
+- The default accent, track, border and hover colours are now mixed from the text colour, `--player-text-color`, instead of from the system colours. The accent is now the text colour, where it was the system accent colour. Setting the text and background colours alone gives a matching player.
+
+### Fixed
+
+- A site's `button { font: inherit }` reset no longer overrides the font size of the speed button. The size is now set on the controls row, and the buttons inherit it, so sites no longer need their own `[data-player-speed]` rule.
+
 ## 0.3.0 (2026-11-29)
 
 ### Added

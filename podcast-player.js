@@ -456,14 +456,14 @@ const componentStyles = /* css */ `
   /* Each public --player-* property is resolved to its default once, here.
      The rules below use these --_ versions. */
   podcast-player {
-    --_accent: var(--player-accent-color, AccentColor);
+    --_accent: var(--player-accent-color, var(--_text));
     --_background: var(--player-background-color, Canvas);
     --_text: var(--player-text-color, CanvasText);
-    --_track: var(--player-track-color, color-mix(in srgb, CanvasText 25%, transparent));
+    --_track: var(--player-track-color, color-mix(in srgb, var(--_text) 25%, transparent));
     --_track-fill: var(--player-track-fill-color, var(--_accent));
     --_track-border: var(--player-track-border-color, transparent);
-    --_border: var(--player-border-color, color-mix(in srgb, CanvasText 30%, transparent));
-    --_hover: var(--player-hover-background-color, color-mix(in srgb, CanvasText 10%, transparent));
+    --_border: var(--player-border-color, color-mix(in srgb, var(--_text) 30%, transparent));
+    --_hover: var(--player-hover-background-color, color-mix(in srgb, var(--_text) 10%, transparent));
     --_icon: var(--player-icon-size, 1.25rem);
     --_touch: var(--player-touch-size, 44px);
     --_track-height: var(--player-track-height, 0.25rem);
@@ -536,10 +536,13 @@ const componentStyles = /* css */ `
     padding-block: 0;
   }
 
+  /* The type is set here, and the buttons inherit it, so a site's own button font reset can't override it */
   podcast-player [data-player-controls] {
     display: flex;
     align-items: center;
     padding-block: 0.125rem;
+    font-size: var(--_controls-font-size);
+    font-variant-numeric: tabular-nums;
   }
 
   podcast-player button {
@@ -575,12 +578,6 @@ const componentStyles = /* css */ `
   podcast-player :is([data-player-back], [data-player-forward]) svg {
     inline-size: calc(var(--_icon) * 1.5);
     block-size: calc(var(--_icon) * 1.5);
-  }
-
-  podcast-player [data-player-time],
-  podcast-player [data-player-speed] {
-    font-size: var(--_controls-font-size);
-    font-variant-numeric: tabular-nums;
   }
 
   podcast-player [data-player-time] {
