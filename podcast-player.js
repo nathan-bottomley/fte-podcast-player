@@ -453,277 +453,302 @@ class PodcastPlayer extends HTMLElement {
 
 const componentStyles = /* css */ `
   @layer podcast-player {
-  /* Each public --player-* property is resolved to its default once, here.
-     The rules below use these --_ versions. */
-  podcast-player {
-    --_accent: var(--player-accent-color, var(--_text));
-    --_background: var(--player-background-color, Canvas);
-    --_text: var(--player-text-color, CanvasText);
-    --_track: var(--player-track-color, color-mix(in srgb, var(--_text) 25%, transparent));
-    --_track-fill: var(--player-track-fill-color, var(--_accent));
-    --_track-border: var(--player-track-border-color, transparent);
-    --_border: var(--player-border-color, color-mix(in srgb, var(--_text) 30%, transparent));
-    --_hover: var(--player-hover-background-color, color-mix(in srgb, var(--_text) 10%, transparent));
-    --_icon: var(--player-icon-size, 1.25rem);
-    --_touch: var(--player-touch-size, 44px);
-    --_track-height: var(--player-track-height, 0.25rem);
-    --_thumb: var(--player-thumb-size, 0.625rem);
-    --_radius: var(--player-radius, 0.5rem);
-    --_padding: var(--player-padding, 0.5rem);
-    --_gap: var(--player-gap, 0.5rem);
-    --_text-gap: var(--player-text-gap, 0.35em);
-    --_skip-number-scale: var(--player-skip-number-scale, 1);
+    /* Host and tokens */
 
-    display: block;
-    inline-size: 100%;
-    container-type: inline-size;
-    color: var(--_text);
-    background: var(--_background);
-    border: 1px solid var(--_border);
-    border-radius: var(--_radius);
-    font-family: var(--player-font-family, inherit);
-    font-size: 0.875rem; /* the base size: the text inside is sized relative to it */
-  }
+    /* Each public --player-* property is resolved to its default once, here.
+       The rules below use these --_ versions. */
+    podcast-player {
+      /* Colour */
+      --_text: var(--player-text-color, CanvasText);
+      --_background: var(--player-background-color, Canvas);
+      --_accent: var(--player-accent-color, var(--_text));
+      --_border: var(--player-border-color, color-mix(in srgb, var(--_text) 30%, transparent));
+      --_hover: var(--player-hover-background-color, color-mix(in srgb, var(--_text) 10%, transparent));
+      --_track: var(--player-track-color, color-mix(in srgb, var(--_text) 25%, transparent));
+      --_track-fill: var(--player-track-fill-color, var(--_accent));
+      --_track-border: var(--player-track-border-color, transparent);
 
-  /* No-JS fallback: the native controls */
-  podcast-player audio {
-    display: block;
-    inline-size: 100%;
-  }
+      /* Size and shape */
+      --_radius: var(--player-radius, 0.5rem);
+      --_icon: var(--player-icon-size, 1.25rem);
+      --_touch: var(--player-touch-size, 44px);
+      --_track-height: var(--player-track-height, 0.25rem);
+      --_thumb: var(--player-thumb-size, 0.625rem);
+      --_skip-number-scale: var(--player-skip-number-scale, 1);
 
-  /* The site's own title element, given the player's padding so everything lines up */
-  podcast-player [data-player-title] {
-    margin: 0;
-    padding: var(--_padding);
-  }
+      /* Spacing */
+      --_padding: var(--player-padding, 0.5rem);
+      --_gap: var(--player-gap, 0.5rem);
+      --_text-gap: var(--player-text-gap, 0.35em);
 
-  /* The site's own artist element, under the title. The small space between them has its own
-     property, and is given to the artist so a title with no artist keeps its full padding. */
-  podcast-player [data-player-title]:has(+ [data-player-artist]) {
-    padding-block-end: 0;
-  }
-
-  podcast-player [data-player-artist] {
-    margin: 0;
-    padding: var(--_text-gap) var(--_padding) var(--_padding);
-    color: color-mix(in srgb, var(--_text) 70%, transparent);
-    font-size: 0.85em;
-  }
-
-  /* With an image, the player wraps it and the text in a header row */
-  podcast-player [data-player-header] {
-    display: flex;
-    align-items: center;
-    padding: var(--_padding) 0 var(--_padding) var(--_padding);
-  }
-
-  podcast-player [data-player-artwork] {
-    flex: none;
-    inline-size: 3.5rem;
-    block-size: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: calc(var(--_radius) / 2);
-  }
-
-  podcast-player [data-player-text] {
-    flex: 1;
-    min-inline-size: 0;
-  }
-
-  /* Beside the image, the header's padding gives the block spacing, so the text centres on the image.
-     The image is separated from the text by the gap. */
-  podcast-player [data-player-text] > * {
-    padding-block: 0;
-    padding-inline: var(--_gap) var(--_padding);
-  }
-
-  podcast-player [data-player-text] > [data-player-artist] {
-    padding-block-start: var(--_text-gap);
-  }
-
-  /* The buttons inherit the type from here, so a site's own button font reset can't override it */
-  podcast-player [data-player-controls] {
-    display: flex;
-    align-items: center;
-    padding-block: 0.125rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  podcast-player button {
-    display: grid;
-    flex: none;
-    place-items: center;
-    min-inline-size: var(--_touch);
-    block-size: var(--_touch);
-    padding: 0;
-    color: inherit;
-    font: inherit;
-    background: none;
-    border: 0;
-    border-radius: var(--_radius);
-    cursor: pointer;
-  }
-
-  podcast-player button:hover {
-    background: var(--_hover);
-  }
-
-  podcast-player :is(button, input):focus-visible {
-    outline: 2px solid var(--_accent);
-    outline-offset: -4px;
-  }
-
-  podcast-player svg {
-    inline-size: var(--_icon);
-    block-size: var(--_icon);
-  }
-
-  /* The skip arcs are wide and shallow, and carry a number, so they get more room */
-  podcast-player :is([data-player-back], [data-player-forward]) svg {
-    inline-size: calc(var(--_icon) * 1.5);
-    block-size: calc(var(--_icon) * 1.5);
-  }
-
-  podcast-player [data-player-time] {
-    padding-inline: var(--_gap);
-    white-space: nowrap;
-  }
-
-  /* Range inputs: the seek and volume sliders */
-  podcast-player input[type="range"] {
-    appearance: none;
-    min-inline-size: 0;
-    block-size: var(--_touch);
-    margin: 0 var(--_gap);
-    background: none;
-    cursor: pointer;
-  }
-
-  podcast-player [data-player-seek] {
-    flex: 1 1 6rem;
-  }
-
-  podcast-player [data-player-volume] {
-    flex: 0 1 4rem;
-  }
-
-  /* --_filled (how far the fill reaches) is set by the script on each slider.
-     The WebKit and Firefox rules can't share one selector list: a list that
-     contains an unknown vendor pseudo-element is dropped whole.
-     The tracks use an outline, not a border, which would nudge the thumb off-centre. */
-  podcast-player input[type="range"]::-webkit-slider-runnable-track {
-    block-size: var(--_track-height);
-    border-radius: var(--_track-height);
-    outline: 1px solid var(--_track-border);
-    background: linear-gradient(to right, var(--_track-fill) var(--_filled, 0%), var(--_track) var(--_filled, 0%));
-  }
-
-  podcast-player input[type="range"]::-moz-range-track {
-    block-size: var(--_track-height);
-    border-radius: var(--_track-height);
-    outline: 1px solid var(--_track-border);
-    background: linear-gradient(to right, var(--_track-fill) var(--_filled, 0%), var(--_track) var(--_filled, 0%));
-  }
-
-  podcast-player input[type="range"]::-webkit-slider-thumb {
-    appearance: none;
-    inline-size: var(--_thumb);
-    block-size: var(--_thumb);
-    margin-block-start: calc((var(--_track-height) - var(--_thumb)) / 2);
-    background: var(--_accent);
-    border: 0;
-    border-radius: 50%;
-  }
-
-  podcast-player input[type="range"]::-moz-range-thumb {
-    inline-size: var(--_thumb);
-    block-size: var(--_thumb);
-    background: var(--_accent);
-    border: 0;
-    border-radius: 50%;
-  }
-
-  /* Forced colours (Windows High Contrast) swaps author colours for system ones.
-     Redraw the groove, fill and thumb from system colours so they stay visible. */
-  @media (forced-colors: active) {
-    podcast-player input[type="range"]::-webkit-slider-runnable-track {
-      outline: 1px solid CanvasText;
-      background: linear-gradient(to right, Highlight var(--_filled, 0%), Canvas var(--_filled, 0%));
+      display: block;
+      inline-size: 100%;
+      container-type: inline-size;
+      color: var(--_text);
+      background: var(--_background);
+      border: 1px solid var(--_border);
+      border-radius: var(--_radius);
+      font-family: var(--player-font-family, inherit);
+      font-size: 0.875rem; /* the base size: the text inside is sized relative to it */
     }
 
-    podcast-player input[type="range"]::-moz-range-track {
-      outline: 1px solid CanvasText;
-      background: linear-gradient(to right, Highlight var(--_filled, 0%), Canvas var(--_filled, 0%));
+    /* No-JS fallback: the native controls */
+    podcast-player audio {
+      display: block;
+      inline-size: 100%;
     }
 
-    podcast-player input[type="range"]::-webkit-slider-thumb {
-      background: CanvasText;
+    /* Title, artist and image */
+
+    /* The site's own title element, given the player's padding so everything lines up */
+    podcast-player [data-player-title] {
+      margin: 0;
+      padding: var(--_padding);
     }
 
-    podcast-player input[type="range"]::-moz-range-thumb {
-      background: CanvasText;
+    /* When an artist follows, the title gives up its bottom padding. The artist's top padding,
+       the text gap, takes its place, so a title on its own keeps its full padding. */
+    podcast-player [data-player-title]:has(+ [data-player-artist]) {
+      padding-block-end: 0;
     }
-  }
 
-  /* Shown only when the audio has failed to load */
-  podcast-player [data-player-error] {
-    margin: 0;
-    padding: 0 var(--_padding) var(--_padding);
-  }
+    /* The site's own artist element: smaller and lighter than the title */
+    podcast-player [data-player-artist] {
+      margin: 0;
+      padding: var(--_text-gap) var(--_padding) var(--_padding);
+      color: color-mix(in srgb, var(--_text) 70%, transparent);
+      font-size: 0.85em;
+    }
 
-  podcast-player [data-player-error]:empty {
-    display: none;
-  }
+    /* With an image, the player wraps it and the text in a header row */
+    podcast-player [data-player-header] {
+      display: flex;
+      align-items: center;
+      padding: var(--_padding) 0 var(--_padding) var(--_padding);
+    }
 
-  /* Screen-reader announcements only */
-  podcast-player [data-player-status] {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+    podcast-player [data-player-artwork] {
+      flex: none;
+      inline-size: 3.5rem;
+      block-size: auto; /* so that aspect-ratio wins over a height attribute */
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: calc(var(--_radius) / 2);
+    }
 
-  /* Waiting for data */
-  podcast-player[buffering] [data-player-seek] {
-    opacity: 0.7;
-  }
+    podcast-player [data-player-text] {
+      flex: 1;
+      min-inline-size: 0;
+    }
 
-  /* Narrow: the seek slider drops to its own row, and the volume slider goes */
-  @container (width < 540px) {
+    /* Beside the image, the header's padding gives the block spacing, so the text centres on the image.
+       The image is separated from the text by the gap. */
+    podcast-player [data-player-text] > * {
+      padding-block: 0;
+      padding-inline: var(--_gap) var(--_padding);
+    }
+
+    podcast-player [data-player-text] > [data-player-artist] {
+      padding-block-start: var(--_text-gap);
+    }
+
+    /* Controls */
+
+    /* Tabular numerals stop the time and the speed shifting as their digits change */
     podcast-player [data-player-controls] {
-      flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      padding-block: 0.125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* A button takes the player's type, which is also what a site's own button reset
+       does, so the size and the numerals can't be overridden by it */
+    podcast-player button {
+      display: grid;
+      flex: none;
+      place-items: center;
+      min-inline-size: var(--_touch);
+      block-size: var(--_touch);
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      background: none;
+      border: 0;
+      border-radius: var(--_radius);
+      cursor: pointer;
+    }
+
+    podcast-player button:hover {
+      background: var(--_hover);
+    }
+
+    /* The ring sits inside the control, so it can't overlap its neighbours or the player's edge */
+    podcast-player :is(button, input):focus-visible {
+      outline: 2px solid var(--_accent);
+      outline-offset: -4px;
+    }
+
+    podcast-player svg {
+      inline-size: var(--_icon);
+      block-size: var(--_icon);
+    }
+
+    /* The skip arcs are wide and shallow, and carry a number, so they get more room */
+    podcast-player :is([data-player-back], [data-player-forward]) svg {
+      inline-size: calc(var(--_icon) * 1.5);
+      block-size: calc(var(--_icon) * 1.5);
     }
 
     podcast-player [data-player-time] {
-      margin-inline-end: auto;
+      padding-inline: var(--_gap);
+      white-space: nowrap;
+    }
+
+    /* Sliders */
+
+    /* Range inputs: the seek and volume sliders */
+    podcast-player input[type="range"] {
+      appearance: none;
+      min-inline-size: 0;
+      block-size: var(--_touch);
+      margin: 0 var(--_gap);
+      background: none;
+      cursor: pointer;
     }
 
     podcast-player [data-player-seek] {
-      order: 1;
-      flex-basis: 100%;
-    }
-
-    /* On its own row the slider needn't be a full touch-size tall; that only leaves a chin.
-       The attribute selectors outrank the generic range-input rule. */
-    podcast-player input[type="range"][data-player-seek] {
-      block-size: calc(var(--_touch) * 0.65);
-      margin-inline: max(var(--_padding), calc((var(--_touch) - var(--_icon)) / 2));
+      flex: 1 1 6rem;
     }
 
     podcast-player [data-player-volume] {
-      display: none;
+      flex: 0 1 4rem;
     }
-  }
 
-  @container (width < 380px) {
-    podcast-player [data-player-duration] {
+    /* --_filled (how far the fill reaches) is set by the script on each slider.
+       The WebKit and Firefox rules can't share one selector list: a list that
+       contains an unknown vendor pseudo-element is dropped whole.
+       The tracks use an outline, not a border, which would nudge the thumb off-centre. */
+    podcast-player input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--_track-height);
+      border-radius: var(--_track-height);
+      outline: 1px solid var(--_track-border);
+      background: linear-gradient(to right, var(--_track-fill) var(--_filled, 0%), var(--_track) var(--_filled, 0%));
+    }
+
+    podcast-player input[type="range"]::-moz-range-track {
+      block-size: var(--_track-height);
+      border-radius: var(--_track-height);
+      outline: 1px solid var(--_track-border);
+      background: linear-gradient(to right, var(--_track-fill) var(--_filled, 0%), var(--_track) var(--_filled, 0%));
+    }
+
+    podcast-player input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: var(--_thumb);
+      block-size: var(--_thumb);
+      margin-block-start: calc((var(--_track-height) - var(--_thumb)) / 2);
+      background: var(--_accent);
+      border: 0;
+      border-radius: 50%;
+    }
+
+    podcast-player input[type="range"]::-moz-range-thumb {
+      inline-size: var(--_thumb);
+      block-size: var(--_thumb);
+      background: var(--_accent);
+      border: 0;
+      border-radius: 50%;
+    }
+
+    /* Forced colours (Windows High Contrast) swaps author colours for system ones.
+       Redraw the groove, fill and thumb from system colours so they stay visible. */
+    @media (forced-colors: active) {
+      podcast-player input[type="range"]::-webkit-slider-runnable-track {
+        outline: 1px solid CanvasText;
+        background: linear-gradient(to right, Highlight var(--_filled, 0%), Canvas var(--_filled, 0%));
+      }
+
+      podcast-player input[type="range"]::-moz-range-track {
+        outline: 1px solid CanvasText;
+        background: linear-gradient(to right, Highlight var(--_filled, 0%), Canvas var(--_filled, 0%));
+      }
+
+      podcast-player input[type="range"]::-webkit-slider-thumb {
+        background: CanvasText;
+      }
+
+      podcast-player input[type="range"]::-moz-range-thumb {
+        background: CanvasText;
+      }
+    }
+
+    /* Messages */
+
+    /* Shown only when the audio has failed to load */
+    podcast-player [data-player-error] {
+      margin: 0;
+      padding: 0 var(--_padding) var(--_padding);
+    }
+
+    podcast-player [data-player-error]:empty {
       display: none;
     }
+
+    /* Screen-reader announcements only */
+    podcast-player [data-player-status] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* States */
+
+    /* The seek slider dims while the audio waits for data */
+    podcast-player[buffering] [data-player-seek] {
+      opacity: 0.7;
+    }
+
+    /* Narrow layouts */
+
+    /* Narrow: the seek slider drops to its own row, and the volume slider goes */
+    @container (width < 540px) {
+      podcast-player [data-player-controls] {
+        flex-wrap: wrap;
+      }
+
+      podcast-player [data-player-time] {
+        margin-inline-end: auto;
+      }
+
+      podcast-player [data-player-seek] {
+        order: 1;
+        flex-basis: 100%;
+      }
+
+      /* On its own row the slider needn't be a full touch-size tall; that only leaves a chin.
+         The attribute selectors outrank the generic range-input rule. */
+      podcast-player input[type="range"][data-player-seek] {
+        block-size: calc(var(--_touch) * 0.65);
+        margin-inline: max(var(--_padding), calc((var(--_touch) - var(--_icon)) / 2));
+      }
+
+      podcast-player [data-player-volume] {
+        display: none;
+      }
+    }
+
+    /* Very narrow: the duration goes, leaving only the current time */
+    @container (width < 380px) {
+      podcast-player [data-player-duration] {
+        display: none;
+      }
+    }
   }
-}`
+`
 
 if (!document.querySelector('style[data-podcast-player]')) {
   const style = document.createElement('style')
