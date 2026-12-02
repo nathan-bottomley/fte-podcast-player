@@ -2,12 +2,13 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
-## Unreleased
+## 0.4.0 (2026-12-02)
 
 ### Changed
 
 - **Breaking:** `--player-padding-inline` and `--player-padding-block` are replaced by two properties. `--player-padding` is the space between the edge of the player and its content, the same on every side. `--player-gap` is the space between things inside it. A third, `--player-text-gap`, is the space between the title and the artist, and no longer depends on the other two. Sites that set the old properties should set `--player-padding` to the old inline value.
 - **Breaking:** the text is sized from the font size of `<podcast-player>` itself (default 0.875rem). `--player-title-font-size`, `--player-controls-font-size` and `--player-artist-font-size` are removed. To resize all the text, set `font-size` on `podcast-player`. To resize one part, style it directly.
+- **Breaking:** `--player-artist-color`, `--player-artwork-size` and `--player-artwork-radius` are removed, because each changes one element that you can style directly with its hook. The image is 3.5rem square by default, and the player makes room for any size you give it.
 - The README now says that you can style each part directly with its hook, and when to use a custom property instead.
 - The default accent, track, border and hover colours are now mixed from the text colour, `--player-text-color`, instead of from the system colours. The accent is now the text colour, where it was the system accent colour. Setting the text and background colours alone gives a matching player.
 

@@ -473,9 +473,6 @@ const componentStyles = /* css */ `
     --_gap: var(--player-gap, 0.5rem);
     --_text-gap: var(--player-text-gap, 0.35em);
     --_skip-number-scale: var(--player-skip-number-scale, 1);
-    --_artwork-size: var(--player-artwork-size, 3.5rem);
-    --_artwork-radius: var(--player-artwork-radius, calc(var(--_radius) / 2));
-    --_artist-color: var(--player-artist-color, color-mix(in srgb, var(--_text) 70%, transparent));
 
     display: block;
     inline-size: 100%;
@@ -509,7 +506,7 @@ const componentStyles = /* css */ `
   podcast-player [data-player-artist] {
     margin: 0;
     padding: var(--_text-gap) var(--_padding) var(--_padding);
-    color: var(--_artist-color);
+    color: color-mix(in srgb, var(--_text) 70%, transparent);
     font-size: 0.85em;
   }
 
@@ -522,11 +519,11 @@ const componentStyles = /* css */ `
 
   podcast-player [data-player-artwork] {
     flex: none;
-    inline-size: var(--_artwork-size);
+    inline-size: 3.5rem;
     block-size: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: var(--_artwork-radius);
+    border-radius: calc(var(--_radius) / 2);
   }
 
   podcast-player [data-player-text] {
