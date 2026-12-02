@@ -2,6 +2,18 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.5.0 (2026-12-03)
+
+### Changed
+
+- **Breaking:** the `artist` and `artwork` attributes are replaced by `data-player-artist` and `data-player-artwork`, so that a piece of metadata has the same name whether it's an element inside the player (shown) or an attribute on the player (not shown). Rename them on your players. The element still wins if you supply both.
+- **Breaking:** the `remember-speed` attribute is removed, and the player no longer saves the playback speed. Every player starts at normal speed. Delete the attribute from your players. The old `podcast-player-speed` entry is left in listeners' browsers and nothing reads it.
+- The player's media session title and accessible name can now come from a `data-player-title` attribute on `<podcast-player>`, for when you don't want to show a title element. The `[data-player-title]` element still wins, and `aria-label` still overrides the name.
+
+### Fixed
+
+- In forced-colours modes, the fill of the seek and volume sliders now shows in Chrome. Chrome was flattening the track's gradient, so the fill looked the same as the rest of the track.
+
 ## 0.4.0 (2026-12-02)
 
 ### Changed
