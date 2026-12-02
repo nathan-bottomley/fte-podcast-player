@@ -69,22 +69,6 @@ function parsePlaybackRates (value) {
   return playbackRates
 }
 
-const speedStorageKey = 'podcast-player-speed'
-
-function readSavedSpeed () {
-  try {
-    return localStorage.getItem(speedStorageKey)
-  } catch {
-    return null
-  }
-}
-
-function saveSpeed (rate) {
-  try {
-    localStorage.setItem(speedStorageKey, rate)
-  } catch {}
-}
-
 const volumeProbe = new Audio()
 volumeProbe.volume = 0.5
 const volumeIsSettable = volumeProbe.volume === 0.5
@@ -103,7 +87,6 @@ class PodcastPlayer extends HTMLElement {
   #skipForward = 30 // "skip this ad"
   #authorLabel // the aria-label the author supplied, if any
   #playbackRates
-  #remembersSpeed = false
 
   /* Setting up */
 
@@ -123,11 +106,10 @@ class PodcastPlayer extends HTMLElement {
     this.#skipBack = parseSeconds(this.getAttribute('skip-back'), this.#skipBack)
     this.#skipForward = parseSeconds(this.getAttribute('skip-forward'), this.#skipForward)
     this.#playbackRates = parsePlaybackRates(this.getAttribute('playback-rates'))
-    this.#remembersSpeed = this.hasAttribute('remember-speed')
 
     this.#authorLabel = this.getAttribute('aria-label')
     this.setAttribute('role', 'group')
-    this.#groupHeader()
+    this.#buildHeader()
     this.#labelGroup()
     this.#renderControls()
     this.#setUpPlayback()
@@ -140,7 +122,7 @@ class PodcastPlayer extends HTMLElement {
   }
 
   // With an image, put it and the title and artist in a row, whatever order they were written in
-  #groupHeader () {
+  #buildHeader () {
     const artwork = this.querySelector('[data-player-artwork]')
     if (!artwork) return
 
@@ -168,7 +150,7 @@ class PodcastPlayer extends HTMLElement {
       title.id = `podcast-player-title-${++PodcastPlayer.#generatedIdCount}`
       this.setAttribute('aria-labelledby', title.id)
     } else {
-      this.setAttribute('aria-label', 'Audio player') // a group needs a name
+      this.setAttribute('aria-label', this.dataset.playerTitle || 'Audio player') // a group needs a name
     }
   }
 
@@ -260,11 +242,6 @@ class PodcastPlayer extends HTMLElement {
   }
 
   #setUpSpeed () {
-    if (this.#remembersSpeed) {
-      const savedRate = Number(readSavedSpeed())
-      if (this.#playbackRates.includes(savedRate)) this.#audio.playbackRate = savedRate
-    }
-
     this.#showSpeed()
     this.#audio.addEventListener('ratechange', () => this.#showSpeed())
 
@@ -381,7 +358,6 @@ class PodcastPlayer extends HTMLElement {
     const audio = this.#audio
 
     audio.playbackRate = this.#playbackRates.find(rate => rate > audio.playbackRate) ?? this.#playbackRates[0]
-    if (this.#remembersSpeed) saveSpeed(audio.playbackRate)
     // A changed label on a focused button isn't reliably announced.
     this.#parts.status.textContent = `Speed ${audio.playbackRate}×`
   }
@@ -390,12 +366,12 @@ class PodcastPlayer extends HTMLElement {
     const mediaSession = navigator.mediaSession
     const audio = this.#audio
     const artworkImage = this.querySelector('[data-player-artwork]')
-    const artwork = artworkImage?.currentSrc || artworkImage?.src || this.getAttribute('artwork')
+    const artwork = artworkImage?.currentSrc || artworkImage?.src || this.dataset.playerArtwork
 
     PodcastPlayer.#currentPlayer = this
     mediaSession.metadata = new MediaMetadata({
-      title: this.querySelector('[data-player-title]')?.textContent.trim() || this.#authorLabel || '',
-      artist: this.querySelector('[data-player-artist]')?.textContent.trim() || this.getAttribute('artist') || '',
+      title: this.querySelector('[data-player-title]')?.textContent.trim() || this.dataset.playerTitle || this.#authorLabel || '',
+      artist: this.querySelector('[data-player-artist]')?.textContent.trim() || this.dataset.playerArtist || '',
       artwork: artwork ? [{ src: artwork }] : []
     })
 
@@ -662,14 +638,17 @@ const componentStyles = /* css */ `
     }
 
     /* Forced colours (Windows High Contrast) swaps author colours for system ones.
-       Redraw the groove, fill and thumb from system colours so they stay visible. */
+       Redraw the groove, fill and thumb from system colours so they stay visible.
+       The tracks opt out of the swap, or the browser flattens their gradient. */
     @media (forced-colors: active) {
       podcast-player input[type="range"]::-webkit-slider-runnable-track {
+        forced-color-adjust: none;
         outline: 1px solid CanvasText;
         background: linear-gradient(to right, Highlight var(--_filled, 0%), Canvas var(--_filled, 0%));
       }
 
       podcast-player input[type="range"]::-moz-range-track {
+        forced-color-adjust: none;
         outline: 1px solid CanvasText;
         background: linear-gradient(to right, Highlight var(--_filled, 0%), Canvas var(--_filled, 0%));
       }
