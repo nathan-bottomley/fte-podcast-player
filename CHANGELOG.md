@@ -6,11 +6,15 @@ Until version 1.0, any minor release may contain breaking changes.
 
 ### Changed
 
+- **Breaking:** `--player-padding-inline` and `--player-padding-block` are replaced by two properties. `--player-padding` is the space between the edge of the player and its content, the same on every side. `--player-gap` is the space between things inside it. A third, `--player-text-gap`, is the space between the title and the artist, and no longer depends on the other two. Sites that set the old properties should set `--player-padding` to the old inline value.
+- **Breaking:** the text is sized from the font size of `<podcast-player>` itself (default 0.875rem). `--player-title-font-size`, `--player-controls-font-size` and `--player-artist-font-size` are removed. To resize all the text, set `font-size` on `podcast-player`. To resize one part, style it directly.
+- The README now says that you can style each part directly with its hook, and when to use a custom property instead.
 - The default accent, track, border and hover colours are now mixed from the text colour, `--player-text-color`, instead of from the system colours. The accent is now the text colour, where it was the system accent colour. Setting the text and background colours alone gives a matching player.
 
 ### Fixed
 
-- A site's `button { font: inherit }` reset no longer overrides the font size of the speed button. The size is now set on the controls row, and the buttons inherit it, so sites no longer need their own `[data-player-speed]` rule.
+- A site's `button { font: inherit }` reset no longer overrides the font size of the speed button. The buttons now inherit the player's font size, so sites no longer need their own `[data-player-speed]` rule.
+- The image in the header now has the same space on every side. It had the block padding above and below it and the inline padding beside it, so it sat closer to the top than to the left.
 
 ## 0.3.0 (2026-11-29)
 

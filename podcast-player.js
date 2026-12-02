@@ -469,15 +469,13 @@ const componentStyles = /* css */ `
     --_track-height: var(--player-track-height, 0.25rem);
     --_thumb: var(--player-thumb-size, 0.625rem);
     --_radius: var(--player-radius, 0.5rem);
-    --_padding-inline: var(--player-padding-inline, 0.5rem);
-    --_padding-block: var(--player-padding-block, 0.25rem);
-    --_title-font-size: var(--player-title-font-size, 0.875rem);
-    --_controls-font-size: var(--player-controls-font-size, 0.875rem);
+    --_padding: var(--player-padding, 0.5rem);
+    --_gap: var(--player-gap, 0.5rem);
+    --_text-gap: var(--player-text-gap, 0.35em);
     --_skip-number-scale: var(--player-skip-number-scale, 1);
     --_artwork-size: var(--player-artwork-size, 3.5rem);
     --_artwork-radius: var(--player-artwork-radius, calc(var(--_radius) / 2));
     --_artist-color: var(--player-artist-color, color-mix(in srgb, var(--_text) 70%, transparent));
-    --_artist-font-size: var(--player-artist-font-size, 0.75rem);
 
     display: block;
     inline-size: 100%;
@@ -487,6 +485,7 @@ const componentStyles = /* css */ `
     border: 1px solid var(--_border);
     border-radius: var(--_radius);
     font-family: var(--player-font-family, inherit);
+    font-size: 0.875rem; /* the base size: the text inside is sized relative to it */
   }
 
   /* No-JS fallback: the native controls */
@@ -495,26 +494,30 @@ const componentStyles = /* css */ `
     inline-size: 100%;
   }
 
-  /* The site's own title element, given the player's spacing so everything lines up */
+  /* The site's own title element, given the player's padding so everything lines up */
   podcast-player [data-player-title] {
     margin: 0;
-    padding: var(--_padding-block) var(--_padding-inline);
-    font-size: var(--_title-font-size);
+    padding: var(--_padding);
   }
 
-  /* The site's own artist element, under the title */
+  /* The site's own artist element, under the title. The small space between them has its own
+     property, and is given to the artist so a title with no artist keeps its full padding. */
+  podcast-player [data-player-title]:has(+ [data-player-artist]) {
+    padding-block-end: 0;
+  }
+
   podcast-player [data-player-artist] {
     margin: 0;
-    padding: 0 var(--_padding-inline) var(--_padding-block);
+    padding: var(--_text-gap) var(--_padding) var(--_padding);
     color: var(--_artist-color);
-    font-size: var(--_artist-font-size);
+    font-size: 0.85em;
   }
 
   /* With an image, the player wraps it and the text in a header row */
   podcast-player [data-player-header] {
     display: flex;
     align-items: center;
-    padding: var(--_padding-block) 0 var(--_padding-block) var(--_padding-inline);
+    padding: var(--_padding) 0 var(--_padding) var(--_padding);
   }
 
   podcast-player [data-player-artwork] {
@@ -531,17 +534,22 @@ const componentStyles = /* css */ `
     min-inline-size: 0;
   }
 
-  /* The header's padding gives the block spacing, so the text centres on the image */
+  /* Beside the image, the header's padding gives the block spacing, so the text centres on the image.
+     The image is separated from the text by the gap. */
   podcast-player [data-player-text] > * {
     padding-block: 0;
+    padding-inline: var(--_gap) var(--_padding);
   }
 
-  /* The type is set here, and the buttons inherit it, so a site's own button font reset can't override it */
+  podcast-player [data-player-text] > [data-player-artist] {
+    padding-block-start: var(--_text-gap);
+  }
+
+  /* The buttons inherit the type from here, so a site's own button font reset can't override it */
   podcast-player [data-player-controls] {
     display: flex;
     align-items: center;
     padding-block: 0.125rem;
-    font-size: var(--_controls-font-size);
     font-variant-numeric: tabular-nums;
   }
 
@@ -581,7 +589,7 @@ const componentStyles = /* css */ `
   }
 
   podcast-player [data-player-time] {
-    padding-inline: var(--_padding-inline);
+    padding-inline: var(--_gap);
     white-space: nowrap;
   }
 
@@ -590,7 +598,7 @@ const componentStyles = /* css */ `
     appearance: none;
     min-inline-size: 0;
     block-size: var(--_touch);
-    margin: 0 var(--_padding-inline);
+    margin: 0 var(--_gap);
     background: none;
     cursor: pointer;
   }
@@ -664,8 +672,7 @@ const componentStyles = /* css */ `
   /* Shown only when the audio has failed to load */
   podcast-player [data-player-error] {
     margin: 0;
-    padding: 0 var(--_padding-inline) var(--_padding-block);
-    font-size: var(--_controls-font-size);
+    padding: 0 var(--_padding) var(--_padding);
   }
 
   podcast-player [data-player-error]:empty {
@@ -706,7 +713,7 @@ const componentStyles = /* css */ `
        The attribute selectors outrank the generic range-input rule. */
     podcast-player input[type="range"][data-player-seek] {
       block-size: calc(var(--_touch) * 0.65);
-      margin-inline: max(var(--_padding-inline), calc((var(--_touch) - var(--_icon)) / 2));
+      margin-inline: max(var(--_padding), calc((var(--_touch) - var(--_icon)) / 2));
     }
 
     podcast-player [data-player-volume] {

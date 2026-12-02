@@ -123,6 +123,10 @@ The player also sets two attributes on `<podcast-player>`: `playing` while audio
 
 The player injects a small stylesheet, once, as the last element in `<head>`, in its own cascade layer. The layer is therefore declared after the site's own layers, so it beats a site's resets (for `button` and `svg`, say) but still loses to any of the site's unlayered CSS.
 
+You can also style any part directly, with the hooks above, for example `[data-player-speed] { … }`. Your own CSS beats the player's, so no `!important` is needed. The custom properties below are for what moves together (a colour or spacing used in several places) or what is awkward to reach, such as the thumb and track of the sliders. The layout depends on a few rules, such as `display: flex` on the controls row and `container-type` on the player, so changing those may break it. Rules you write for the sliders also replace the player's forced-colours rules.
+
+The size of the text is the font size of `<podcast-player>` itself (default 0.875rem). The title, the time and the speed button all use that size, and the artist is a little smaller. To change it, set `font-size` on `podcast-player`.
+
 These custom properties can be set on `podcast-player` or any ancestor:
 
 | Property | Controls |
@@ -141,14 +145,12 @@ These custom properties can be set on `podcast-player` or any ancestor:
 | `--player-track-height` | seek and volume track thickness |
 | `--player-thumb-size` | seek thumb diameter |
 | `--player-radius` | corner radius |
-| `--player-padding-inline` | side padding inside the player: around the title and the time, and beside the seek and volume sliders, so their left edges line up (default 0.5rem) |
-| `--player-padding-block` | top and bottom padding of the title (default 0.25rem) |
-| `--player-title-font-size` | size of the `[data-player-title]` text (default 0.875rem) |
-| `--player-artist-font-size` | size of the `[data-player-artist]` text (default 0.75rem) |
+| `--player-padding` | the space between the edge of the player and its content, the same on every side: around the title and artist, the image, the error message, and beside the seek slider, so their left edges line up (default 0.5rem) |
+| `--player-text-gap` | the space between the title and the artist (default 0.35em, which is relative to the size of the artist text, so use `rem` or `px` for a fixed size) |
+| `--player-gap` | the space between things inside the player: between the image and the text, and on either side of the time and the sliders (default 0.5rem) |
 | `--player-artist-color` | colour of the `[data-player-artist]` text (default the text colour, at 70% strength) |
 | `--player-artwork-size` | width and height of the `[data-player-artwork]` image (default 3.5rem) |
 | `--player-artwork-radius` | corner radius of the image (default half of `--player-radius`) |
-| `--player-controls-font-size` | size of the time and speed text in the controls row (default 0.875rem) |
 | `--player-skip-number-scale` | multiplier for the numbers on the skip icons (default 1). Use it if your font's digits run large or small. Stay between about 0.8 and 1.2: any larger and the digits start to meet the arrow's tail |
 
 ## Avoiding a layout shift
