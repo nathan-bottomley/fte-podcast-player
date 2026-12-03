@@ -2,6 +2,15 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.5.1 (2026-12-04)
+
+### Fixed
+
+- The player's width now includes its border, so it no longer overflows its container by 2px on a site without a `box-sizing: border-box` reset.
+- The player's styles for buttons, icons and the focus ring now apply only to its controls. They no longer reach a button or an SVG inside your title or artist.
+- In a right-to-left page, the controls stay left to right, because playback controls follow the direction of time, not of reading. The header with an image mirrors as it should.
+- A title or artist wrapped in another element now moves into the header row beside the image. It was left below the header.
+
 ## 0.5.0 (2026-12-03)
 
 ### Changed
