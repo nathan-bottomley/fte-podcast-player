@@ -16,6 +16,7 @@ const icons = {
   muted: { width: 576, path: 'M48 352l48 0 134.1 119.2c6.4 5.7 14.6 8.8 23.1 8.8 19.2 0 34.8-15.6 34.8-34.8l0-378.4c0-19.2-15.6-34.8-34.8-34.8-8.5 0-16.7 3.1-23.1 8.8L96 160 48 160c-26.5 0-48 21.5-48 48l0 96c0 26.5 21.5 48 48 48zM367 175c-9.4 9.4-9.4 24.6 0 33.9l47 47-47 47c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l47-47 47 47c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-47-47 47-47c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-47 47-47-47c-9.4-9.4-24.6-9.4-33.9 0z' }
 }
 
+// The arrow is drawn pointing back; the forward icon mirrors it
 const skipArrow = '<g transform="translate(20 -4)"><path d="M256 147A145 145 0 0 1 339 411" fill="none" stroke="currentColor" stroke-width="40"/><path d="M256 87L166 147L256 207z" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/></g>'
 const skipIcons = {
   back: { arrow: skipArrow, numberAt: [72, 436], numberAnchor: 'start' },
@@ -33,8 +34,9 @@ function renderIcon (name) {
 
 function renderSkipIcon (direction, seconds) {
   const { arrow, numberAt, numberAnchor } = skipIcons[direction]
+  const [x, y] = numberAt
   const fontSize = String(seconds).length > 2 ? 150 : 220 // three digits need to be smaller to fit
-  const number = `<text x="${numberAt[0]}" y="${numberAt[1]}" text-anchor="${numberAnchor}" font-weight="700" style="font-size: calc(${fontSize}px * var(--_skip-number-scale))">${seconds}</text>`
+  const number = `<text x="${x}" y="${y}" text-anchor="${numberAnchor}" font-weight="700" style="font-size: calc(${fontSize}px * var(--_skip-number-scale))">${seconds}</text>`
   return wrapInSvg(512, arrow + number)
 }
 
@@ -56,17 +58,14 @@ function parseSeconds (value, fallback) {
   return seconds > 0 ? seconds : fallback
 }
 
-function parsePlaybackRates (value) {
-  const defaultPlaybackRates = [0.7, 1, 1.2, 1.5, 1.7, 2]
+function parsePlaybackRates (value, fallback) {
   const playbackRates = (value ?? '')
     .split(/\s+/)
     .map(Number)
     .filter(rate => rate > 0)
     .sort((a, b) => a - b)
 
-  if (playbackRates.length === 0) return defaultPlaybackRates
-
-  return playbackRates
+  return playbackRates.length > 0 ? playbackRates : fallback
 }
 
 const volumeProbe = new Audio()
@@ -86,7 +85,13 @@ class PodcastPlayer extends HTMLElement {
   #skipBack = 10 // "what did they just say?"
   #skipForward = 30 // "skip this ad"
   #authorLabel // the aria-label the author supplied, if any
-  #playbackRates
+  #playbackRates = [0.7, 1, 1.2, 1.5, 1.7, 2]
+
+  // The audio's own duration once it knows it, and the duration attribute until then
+  get #duration () {
+    const fromAudio = this.#audio.duration
+    return Number.isFinite(fromAudio) ? fromAudio : parseSeconds(this.getAttribute('duration'), 0)
+  }
 
   /* Setting up */
 
@@ -105,7 +110,7 @@ class PodcastPlayer extends HTMLElement {
     this.#audio.controls = false
     this.#skipBack = parseSeconds(this.getAttribute('skip-back'), this.#skipBack)
     this.#skipForward = parseSeconds(this.getAttribute('skip-forward'), this.#skipForward)
-    this.#playbackRates = parsePlaybackRates(this.getAttribute('playback-rates'))
+    this.#playbackRates = parsePlaybackRates(this.getAttribute('playback-rates'), this.#playbackRates)
 
     this.#authorLabel = this.getAttribute('aria-label')
     this.setAttribute('role', 'group')
@@ -126,16 +131,22 @@ class PodcastPlayer extends HTMLElement {
     const artwork = this.querySelector('[data-player-artwork]')
     if (!artwork) return
 
+    // Each part may sit inside a wrapper of the site's making, such as a <picture>,
+    // so move the player's child that contains it
+    const childContaining = element => [...this.children].find(child => child.contains(element))
+    const image = childContaining(artwork)
+    const textParts = ['[data-player-title]', '[data-player-artist]']
+      .map(selector => this.querySelector(selector))
+      .filter(Boolean)
+      .map(childContaining)
+      .filter(child => child !== image)
+
     const header = document.createElement('div')
     header.dataset.playerHeader = ''
     const text = document.createElement('div')
     text.dataset.playerText = ''
-    const title = this.querySelector(':scope > [data-player-title]')
-    const artist = this.querySelector(':scope > [data-player-artist]')
-    text.append(...[title, artist].filter(Boolean))
+    text.append(...new Set(textParts)) // a wrapper holding both is moved once
 
-    // The image may sit inside a wrapper of the site's making, such as a <picture>
-    const image = [...this.children].find(child => child.contains(artwork))
     image.before(header)
     header.append(image, text)
   }
@@ -167,14 +178,10 @@ class PodcastPlayer extends HTMLElement {
       ${volumeIsSettable ? '<input type="range" data-player-volume aria-label="Volume" min="0" max="1" step="0.05" value="1">' : ''}
       <button type="button" data-player-speed></button>
       <span data-player-status role="status"></span>`
-    const error = document.createElement('p')
-    error.dataset.playerError = ''
-    error.setAttribute('role', 'alert')
-    this.append(controls, error)
+    this.append(controls)
 
     const partNames = ['back', 'play', 'forward', 'time', 'current', 'duration', 'seek', 'mute', 'volume', 'speed', 'status']
     for (const name of partNames) this.#parts[name] = controls.querySelector(`[data-player-${name}]`)
-    this.#parts.error = error
   }
 
   #setUpPlayback () {
@@ -193,6 +200,12 @@ class PodcastPlayer extends HTMLElement {
 
   #setUpErrorMessage () {
     const audio = this.#audio
+
+    const error = document.createElement('p')
+    error.dataset.playerError = ''
+    error.setAttribute('role', 'alert')
+    this.append(error)
+    this.#parts.error = error
 
     // The audio may have failed before the player was built. Wait a task before looking:
     // a player inserted dynamically briefly reports NETWORK_NO_SOURCE while it chooses a source.
@@ -286,15 +299,15 @@ class PodcastPlayer extends HTMLElement {
   }
 
   #showPosition (time) {
-    const { seek, current, duration } = this.#parts
-    const totalDuration = this.#duration
+    const { seek, current: currentText, duration: durationText } = this.#parts
+    const duration = this.#duration
 
-    seek.max = totalDuration
+    seek.max = duration
     seek.value = time
-    seek.style.setProperty('--_filled', totalDuration ? `${(time / totalDuration) * 100}%` : '0%')
-    seek.setAttribute('aria-valuetext', `${formatDuration(time)} of ${formatDuration(totalDuration)}`)
-    current.textContent = formatDuration(time)
-    duration.textContent = ` / ${formatDuration(totalDuration)}`
+    seek.style.setProperty('--_filled', duration ? `${(time / duration) * 100}%` : '0%')
+    seek.setAttribute('aria-valuetext', `${formatDuration(time)} of ${formatDuration(duration)}`)
+    currentText.textContent = formatDuration(time)
+    durationText.textContent = ` / ${formatDuration(duration)}`
   }
 
   #showVolume () {
@@ -342,6 +355,7 @@ class PodcastPlayer extends HTMLElement {
     const audio = this.#audio
 
     if (audio.volume === 0) {
+      // Silent because the slider is at zero, not because of mute: turn it back up.
       audio.volume = 1
       audio.muted = false
     } else {
@@ -362,16 +376,23 @@ class PodcastPlayer extends HTMLElement {
     this.#parts.status.textContent = `Speed ${audio.playbackRate}×`
   }
 
+  /* Media session */
+
   #claimMediaSession () {
     const mediaSession = navigator.mediaSession
     const audio = this.#audio
+    // Each piece of metadata comes from its element if there is one, otherwise from the attribute
+    const titleElement = this.querySelector('[data-player-title]')
+    const artistElement = this.querySelector('[data-player-artist]')
     const artworkImage = this.querySelector('[data-player-artwork]')
+    const title = titleElement?.textContent.trim() || this.dataset.playerTitle || this.#authorLabel || ''
+    const artist = artistElement?.textContent.trim() || this.dataset.playerArtist || ''
     const artwork = artworkImage?.currentSrc || artworkImage?.src || this.dataset.playerArtwork
 
     PodcastPlayer.#currentPlayer = this
     mediaSession.metadata = new MediaMetadata({
-      title: this.querySelector('[data-player-title]')?.textContent.trim() || this.dataset.playerTitle || this.#authorLabel || '',
-      artist: this.querySelector('[data-player-artist]')?.textContent.trim() || this.dataset.playerArtist || '',
+      title,
+      artist,
       artwork: artwork ? [{ src: artwork }] : []
     })
 
@@ -403,13 +424,6 @@ class PodcastPlayer extends HTMLElement {
     } catch {} // some browsers reject out-of-range values
   }
 
-  /* Helpers */
-
-  get #duration () {
-    const fromAudio = this.#audio.duration
-    return Number.isFinite(fromAudio) ? fromAudio : parseFloat(this.getAttribute('duration')) || 0
-  }
-
   /* Public API */
 
   get audio () {
@@ -429,10 +443,11 @@ class PodcastPlayer extends HTMLElement {
 
 const componentStyles = /* css */ `
   @layer podcast-player {
-    /* Host and tokens */
+    /* The player and its tokens */
 
-    /* Each public --player-* property is resolved to its default once, here.
-       The rules below use these --_ versions. */
+    /* Each public --player-* property is resolved to its default once, here,
+       and the rules below use these --_ versions. The exception is
+       --player-font-family, whose default is inherit, so this rule uses it directly. */
     podcast-player {
       /* Colour */
       --_text: var(--player-text-color, CanvasText);
@@ -458,6 +473,7 @@ const componentStyles = /* css */ `
       --_text-gap: var(--player-text-gap, 0.35em);
 
       display: block;
+      box-sizing: border-box;
       inline-size: 100%;
       container-type: inline-size;
       color: var(--_text);
@@ -468,39 +484,40 @@ const componentStyles = /* css */ `
       font-size: 0.875rem; /* the base size: the text inside is sized relative to it */
     }
 
-    /* No-JS fallback: the native controls */
-    podcast-player audio {
-      display: block;
-      inline-size: 100%;
-    }
-
     /* Title, artist and image */
 
-    /* The site's own title element, given the player's padding so everything lines up */
+    /* The site's own title and artist elements. Their padding depends on the layout, below. */
     podcast-player [data-player-title] {
       margin: 0;
+    }
+
+    /* The artist is smaller and lighter than the title */
+    podcast-player [data-player-artist] {
+      margin: 0;
+      color: color-mix(in srgb, var(--_text) 70%, transparent);
+      font-size: 0.85em;
+    }
+
+    /* Without an image, the title and artist carry the player's padding, so everything lines up.
+       When an artist follows the title, the text gap replaces the title's bottom padding. */
+    podcast-player:not(:has([data-player-header])) [data-player-title] {
       padding: var(--_padding);
     }
 
-    /* When an artist follows, the title gives up its bottom padding. The artist's top padding,
-       the text gap, takes its place, so a title on its own keeps its full padding. */
-    podcast-player [data-player-title]:has(+ [data-player-artist]) {
+    podcast-player:not(:has([data-player-header])) [data-player-title]:has(+ [data-player-artist]) {
       padding-block-end: 0;
     }
 
-    /* The site's own artist element: smaller and lighter than the title */
-    podcast-player [data-player-artist] {
-      margin: 0;
+    podcast-player:not(:has([data-player-header])) [data-player-artist] {
       padding: var(--_text-gap) var(--_padding) var(--_padding);
-      color: color-mix(in srgb, var(--_text) 70%, transparent);
-      font-size: 0.85em;
     }
 
     /* With an image, the player wraps it and the text in a header row */
     podcast-player [data-player-header] {
       display: flex;
       align-items: center;
-      padding: var(--_padding) 0 var(--_padding) var(--_padding);
+      padding: var(--_padding);
+      padding-inline-end: 0;
     }
 
     podcast-player [data-player-artwork] {
@@ -518,20 +535,22 @@ const componentStyles = /* css */ `
     }
 
     /* Beside the image, the header's padding gives the block spacing, so the text centres on the image.
-       The image is separated from the text by the gap. */
-    podcast-player [data-player-text] > * {
-      padding-block: 0;
+       The gap separates the text from the image. */
+    podcast-player [data-player-text] :is([data-player-title], [data-player-artist]) {
       padding-inline: var(--_gap) var(--_padding);
     }
 
-    podcast-player [data-player-text] > [data-player-artist] {
+    podcast-player [data-player-text] [data-player-artist] {
       padding-block-start: var(--_text-gap);
     }
 
     /* Controls */
 
-    /* Tabular numerals stop the time and the speed shifting as their digits change */
+    /* Playback controls follow the direction of time, not of reading, so they aren't
+       mirrored in a right-to-left page. Tabular numerals stop the time and the speed
+       shifting as their digits change. */
     podcast-player [data-player-controls] {
+      direction: ltr;
       display: flex;
       align-items: center;
       padding-block: 0.125rem;
@@ -540,7 +559,7 @@ const componentStyles = /* css */ `
 
     /* A button takes the player's type, which is also what a site's own button reset
        does, so the size and the numerals can't be overridden by it */
-    podcast-player button {
+    podcast-player [data-player-controls] button {
       display: grid;
       flex: none;
       place-items: center;
@@ -555,23 +574,23 @@ const componentStyles = /* css */ `
       cursor: pointer;
     }
 
-    podcast-player button:hover {
+    podcast-player [data-player-controls] button:hover {
       background: var(--_hover);
     }
 
     /* The ring sits inside the control, so it can't overlap its neighbours or the player's edge */
-    podcast-player :is(button, input):focus-visible {
+    podcast-player [data-player-controls] :is(button, input):focus-visible {
       outline: 2px solid var(--_accent);
       outline-offset: -4px;
     }
 
-    podcast-player svg {
+    podcast-player [data-player-controls] svg {
       inline-size: var(--_icon);
       block-size: var(--_icon);
     }
 
     /* The skip arcs are wide and shallow, and carry a number, so they get more room */
-    podcast-player :is([data-player-back], [data-player-forward]) svg {
+    podcast-player [data-player-controls] :is([data-player-back], [data-player-forward]) svg {
       inline-size: calc(var(--_icon) * 1.5);
       block-size: calc(var(--_icon) * 1.5);
     }
@@ -709,7 +728,8 @@ const componentStyles = /* css */ `
       }
 
       /* On its own row the slider needn't be a full touch-size tall; that only leaves a chin.
-         The attribute selectors outrank the generic range-input rule. */
+         Its ends are inset roughly as far as the icons in the buttons above, and never less than
+         the player's padding. The attribute selectors outrank the generic range-input rule. */
       podcast-player input[type="range"][data-player-seek] {
         block-size: calc(var(--_touch) * 0.65);
         margin-inline: max(var(--_padding), calc((var(--_touch) - var(--_icon)) / 2));
