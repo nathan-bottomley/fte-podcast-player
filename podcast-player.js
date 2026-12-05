@@ -747,6 +747,10 @@ const componentStyles = /* css */ `
       }
     }
   }
+
+  podcast-player * {
+    margin-block: 0;
+  }
 `
 
 if (!document.querySelector('style[data-podcast-player]')) {

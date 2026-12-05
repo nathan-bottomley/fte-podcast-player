@@ -2,6 +2,12 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.5.2 (2026-12-05)
+
+### Fixed
+
+- A page-wide spacing rule, such as `* + * { margin-block-start: 1rem }`, no longer adds space above the player's title, image and controls. The player now zeroes the block margins of its children, outside its cascade layer so that it beats your unlayered CSS. A more specific rule of your own still overrides it.
+
 ## 0.5.1 (2026-12-04)
 
 ### Fixed

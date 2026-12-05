@@ -131,6 +131,8 @@ Each part of the player has its own `data-player-…` attribute to select it:
 
 The player injects a small stylesheet, once, as the last element in `<head>`, in its own cascade layer. The layer is therefore declared after the site's own layers, so it beats a site's resets (for `button` and `svg`, say) that are in a layer, but loses to any of the site's unlayered CSS, including an unlayered reset.
 
+The one exception is a rule outside the layer, `podcast-player * { margin-block: 0 }`. It stops a page-wide spacing rule, such as `* + * { margin-block-start: 1rem }`, from pushing the player's parts around. Its specificity is low, so a more specific selector of your own overrides it.
+
 You can also style any part directly, with the hooks above, for example `[data-player-speed] { … }`. Your own unlayered CSS beats the player's, so no `!important` is needed.
 
 ### Custom properties
