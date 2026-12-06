@@ -2,6 +2,12 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.6.0 (2026-12-07)
+
+### Added
+
+- A `compact` attribute shows the play button, the time and the seek slider on one row, and hides the skip, mute, volume and speed controls. The duration stays visible at every width. It's for tight spaces such as a sidebar.
+
 ## 0.5.2 (2026-12-05)
 
 ### Fixed

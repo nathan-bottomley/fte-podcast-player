@@ -74,11 +74,12 @@ The `<podcast-player>` element supports the following attributes:
 | `playback-rates` | A space-separated list of playback rates cycled through by pressing the speed button (default `0.7 1 1.2 1.5 1.7 2`) |
 | `skip-back` | Seconds skipped by the back button (default 10) |
 | `skip-forward` | Seconds skipped by the forward button (default 30) |
+| `compact` | Shows only the play button, the time and the seek slider on one row. The skip, mute, volume and speed controls are hidden |
 | `data-player-title` | The title of the episode as shown on the lock screen and in the notification controls |
 | `data-player-artist` | The name shown under the title on the lock screen and in the notification controls, usually the name of the podcast |
 | `data-player-artwork` | The URL of the image shown on the lock screen and in the notification controls. A relative URL is resolved against the page's address |
 
-All of these attributes are optional. The `data-player-*` attributes are read whenever they're needed, but all other attributes are read only once, when the player connects, and changing them has no effect.
+All of these attributes are optional. The `compact` and `data-player-*` attributes are read whenever they're needed, but all other attributes are read only once, when the player connects, and changing them has no effect.
 
 The player also sets two attributes on `<podcast-player>`: `playing` while audio plays and `buffering` while it waits for data. So `podcast-player[playing]` selects a player when its audio is playing, and `podcast-player[buffering]` selects a player that's waiting for data. Setting these attributes has no effect.
 

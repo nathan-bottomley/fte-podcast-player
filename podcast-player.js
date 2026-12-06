@@ -746,6 +746,30 @@ const componentStyles = /* css */ `
         display: none;
       }
     }
+
+    /* Compact: one row with the play button, the time and the seek slider.
+       These rules follow the narrow layouts, so they win at any width. */
+    podcast-player[compact] :is([data-player-back], [data-player-forward], [data-player-mute], [data-player-volume], [data-player-speed]) {
+      display: none;
+    }
+
+    podcast-player[compact] [data-player-controls] {
+      flex-wrap: nowrap;
+    }
+
+    podcast-player[compact] [data-player-time] {
+      margin-inline-end: 0;
+    }
+
+    podcast-player[compact] [data-player-duration] {
+      display: inline;
+    }
+
+    podcast-player[compact] [data-player-seek] {
+      order: 0;
+      flex: 1 1 6rem;
+      block-size: var(--_touch);
+    }
   }
 
   podcast-player * {
