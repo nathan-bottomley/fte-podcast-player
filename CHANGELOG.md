@@ -2,6 +2,16 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.7.0 (2026-12-08)
+
+### Added
+
+- A `--player-layout` custom property chooses the player's layout: `full`, `stacked` or `compact`. Without it, the player is stacked below 540px and full above, as before. It needs a browser that supports container style queries for custom properties (Chrome and Edge 111, Safari 18, Firefox 151). In an older browser the player chooses its own layout.
+
+### Changed
+
+- **Breaking:** the `compact` attribute is replaced by `--player-layout: compact`. Set the property in CSS, or in HTML with `style="--player-layout: compact"`, in place of the attribute.
+
 ## 0.6.0 (2026-12-07)
 
 ### Added

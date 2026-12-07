@@ -10,7 +10,7 @@
 Because `<podcast-player>` is a single file, you can simply download it and include it on your site. Alternatively, you can `npm install` the package in your project, and get your build process to copy `node_modules/fte-podcast-player/podcast-player.js` into your output folder.
 
 ```sh
-npm install github:nathan-bottomley/fte-podcast-player#semver:^0.5.0
+npm install github:nathan-bottomley/fte-podcast-player#semver:^0.7.0
 ```
 
 You should make sure that `podcast-player.js` is loaded as an ES module.
@@ -29,7 +29,7 @@ You should make sure that `podcast-player.js` is loaded as an ES module.
 </podcast-player>
 ```
 
-The player has a play/pause button, skip back and skip forward buttons, a seek slider with the current time and duration, a mute button, a volume slider, and a playback speed button.
+Normally, the player has a play/pause button, skip back and skip forward buttons, a seek slider with the current time and duration, a mute button, a volume slider, and a playback speed button. (Two other layouts exist that hide some of these controls.)
 
 > [!NOTE]
 > The volume slider will not be visible in environments like  iOS that don't allow the volume of a web player to be set.
@@ -74,12 +74,11 @@ The `<podcast-player>` element supports the following attributes:
 | `playback-rates` | A space-separated list of playback rates cycled through by pressing the speed button (default `0.7 1 1.2 1.5 1.7 2`) |
 | `skip-back` | Seconds skipped by the back button (default 10) |
 | `skip-forward` | Seconds skipped by the forward button (default 30) |
-| `compact` | Shows only the play button, the time and the seek slider on one row. The skip, mute, volume and speed controls are hidden |
 | `data-player-title` | The title of the episode as shown on the lock screen and in the notification controls |
 | `data-player-artist` | The name shown under the title on the lock screen and in the notification controls, usually the name of the podcast |
 | `data-player-artwork` | The URL of the image shown on the lock screen and in the notification controls. A relative URL is resolved against the page's address |
 
-All of these attributes are optional. The `compact` and `data-player-*` attributes are read whenever they're needed, but all other attributes are read only once, when the player connects, and changing them has no effect.
+All of these attributes are optional. The `data-player-*` attributes are read whenever they're needed, but all other attributes are read only once, when the player connects, and changing them has no effect.
 
 The player also sets two attributes on `<podcast-player>`: `playing` while audio plays and `buffering` while it waits for data. So `podcast-player[playing]` selects a player when its audio is playing, and `podcast-player[buffering]` selects a player that's waiting for data. Setting these attributes has no effect.
 
@@ -139,6 +138,34 @@ You can also style any part directly, with the hooks above, for example `[data-p
 ### Custom properties
 
 `<podcast-player>` also uses some custom properties to help you style parts of the player that might be difficult to select. These custom properties can be set on `podcast-player` or any ancestor.
+
+#### Layout
+
+The player has three layouts:
+
+- **full:** every control on one row.
+- **stacked:** the seek slider drops to its own row and the volume slider is hidden.
+- **compact:** the play button, the time and the seek slider on one row. The skip, mute, volume and speed controls are hidden.
+
+By default, the player chooses between **full** and **stacked** from its own width: **full** at 540px or wider and **stacked** when narrower. The player never chooses **compact** — you need to specify **compact** yourself.
+
+To choose a layout yourself, set `--player-layout` to `full`, `stacked` or `compact`:
+
+```css
+.sidebar podcast-player {
+  --player-layout: compact;
+}
+```
+
+```html
+<podcast-player style="--player-layout: compact">
+```
+
+| Property | Controls |
+| --- | --- |
+| `--player-layout` | `full`, `stacked` or `compact` (default: stacked below 540px, otherwise full) |
+
+`--player-layout` needs a browser that supports container style queries (Chrome and Edge 111, Safari 18, Firefox 151). In an older browser it's ignored and the player follows the default rule specified above — **full** when wider than 540px, **stacked** when narrower.
 
 #### Colour
 

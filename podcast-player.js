@@ -441,6 +441,60 @@ class PodcastPlayer extends HTMLElement {
 
 /* Styles */
 
+// The stacked layout: the seek slider drops to its own row, and the volume slider goes
+const stackedRules = /* css */ `
+      podcast-player [data-player-controls] {
+        flex-wrap: wrap;
+      }
+
+      podcast-player [data-player-time] {
+        margin-inline-end: auto;
+      }
+
+      podcast-player [data-player-seek] {
+        order: 1;
+        flex-basis: 100%;
+      }
+
+      /* On its own row the slider needn't be a full touch-size tall; that only leaves a chin.
+         Its ends are inset roughly as far as the icons in the buttons above, and never less than
+         the player's padding. The attribute selectors outrank the generic range-input rule. */
+      podcast-player input[type="range"][data-player-seek] {
+        block-size: calc(var(--_touch) * 0.65);
+        margin-inline: max(var(--_padding), calc((var(--_touch) - var(--_icon)) / 2));
+      }
+
+      podcast-player [data-player-volume] {
+        display: none;
+      }
+`
+
+// The full layout, which undoes the stacked one
+const fullRules = /* css */ `
+      podcast-player [data-player-controls] {
+        flex-wrap: nowrap;
+      }
+
+      podcast-player [data-player-time] {
+        margin-inline-end: 0;
+      }
+
+      podcast-player [data-player-duration],
+      podcast-player [data-player-volume] {
+        display: revert;
+      }
+
+      podcast-player [data-player-seek] {
+        order: 0;
+        flex: 1 1 6rem;
+      }
+
+      podcast-player input[type="range"][data-player-seek] {
+        block-size: var(--_touch);
+        margin-inline: var(--_gap);
+      }
+`
+
 const componentStyles = /* css */ `
   @layer podcast-player {
     /* The player and its tokens */
@@ -710,65 +764,36 @@ const componentStyles = /* css */ `
       opacity: 0.7;
     }
 
-    /* Narrow layouts */
+    /* Layouts */
 
-    /* Narrow: the seek slider drops to its own row, and the volume slider goes */
+    /* Unless --player-layout says otherwise, the player is stacked below 540px, and the
+       duration goes below 380px, leaving only the current time */
     @container (width < 540px) {
-      podcast-player [data-player-controls] {
-        flex-wrap: wrap;
-      }
-
-      podcast-player [data-player-time] {
-        margin-inline-end: auto;
-      }
-
-      podcast-player [data-player-seek] {
-        order: 1;
-        flex-basis: 100%;
-      }
-
-      /* On its own row the slider needn't be a full touch-size tall; that only leaves a chin.
-         Its ends are inset roughly as far as the icons in the buttons above, and never less than
-         the player's padding. The attribute selectors outrank the generic range-input rule. */
-      podcast-player input[type="range"][data-player-seek] {
-        block-size: calc(var(--_touch) * 0.65);
-        margin-inline: max(var(--_padding), calc((var(--_touch) - var(--_icon)) / 2));
-      }
-
-      podcast-player [data-player-volume] {
-        display: none;
-      }
+      ${stackedRules}
     }
 
-    /* Very narrow: the duration goes, leaving only the current time */
     @container (width < 380px) {
       podcast-player [data-player-duration] {
         display: none;
       }
     }
 
-    /* Compact: one row with the play button, the time and the seek slider.
-       These rules follow the narrow layouts, so they win at any width. */
-    podcast-player[compact] :is([data-player-back], [data-player-forward], [data-player-mute], [data-player-volume], [data-player-speed]) {
-      display: none;
+    /* --player-layout overrides that. These rules follow the narrow ones, so they win at any width. */
+    @container style(--player-layout: stacked) {
+      ${stackedRules}
     }
 
-    podcast-player[compact] [data-player-controls] {
-      flex-wrap: nowrap;
+    @container style(--player-layout: full) {
+      ${fullRules}
     }
 
-    podcast-player[compact] [data-player-time] {
-      margin-inline-end: 0;
-    }
+    /* Compact is the full row without the skip, mute, volume and speed controls */
+    @container style(--player-layout: compact) {
+      ${fullRules}
 
-    podcast-player[compact] [data-player-duration] {
-      display: inline;
-    }
-
-    podcast-player[compact] [data-player-seek] {
-      order: 0;
-      flex: 1 1 6rem;
-      block-size: var(--_touch);
+      podcast-player [data-player-controls] :is([data-player-back], [data-player-forward], [data-player-mute], [data-player-volume], [data-player-speed]) {
+        display: none;
+      }
     }
   }
 
