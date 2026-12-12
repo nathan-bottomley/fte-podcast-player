@@ -10,7 +10,7 @@
 Because `<podcast-player>` is a single file, you can simply download it and include it on your site. Alternatively, you can `npm install` the package in your project, and get your build process to copy `node_modules/fte-podcast-player/podcast-player.js` into your output folder.
 
 ```sh
-npm install github:nathan-bottomley/fte-podcast-player#semver:^0.7.0
+npm install github:nathan-bottomley/fte-podcast-player#semver:^0.8.0
 ```
 
 You should make sure that `podcast-player.js` is loaded as an ES module.
