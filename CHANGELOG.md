@@ -2,6 +2,23 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.8.0 (2026-12-12)
+
+### Added
+
+- Only one player plays at a time: starting a player pauses any other player on the page.
+
+### Changed
+
+- **Breaking:** a player without an `<audio>` element now throws an error when it's added to the page. It used to do nothing. If you create players in JavaScript, add the `<audio>` before you insert the player.
+- **Breaking:** the player no longer zeroes the block margins of its parts with a rule outside its cascade layer, so all of its styles are now in the `podcast-player` layer. If your site has a page-wide spacing rule such as `* + * { margin-block-start: 1rem }`, reset the margins inside the player yourself, for example with `podcast-player * { margin-block-start: 0 }`.
+- The player's `group` role is now a default, set through `ElementInternals`, so the player no longer has a `role` attribute. A `role` attribute of your own is now kept. It used to be overwritten.
+- `playback-rates` ignores rates below 0.25 or above 4. Some browsers mute the audio outside that range, and some throw an error.
+
+### Fixed
+
+- In a container that takes its width from its content, such as a float, an inline-block, a table cell or a `position: fixed` box, the player is now 20rem wide. It used to shrink to nothing.
+
 ## 0.7.0 (2026-12-08)
 
 ### Added

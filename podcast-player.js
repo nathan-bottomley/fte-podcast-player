@@ -62,7 +62,7 @@ function parsePlaybackRates (value, fallback) {
   const playbackRates = (value ?? '')
     .split(/\s+/)
     .map(Number)
-    .filter(rate => rate > 0)
+    .filter(rate => rate >= 0.25 && rate <= 4) // Firefox mutes the audio outside this range
     .sort((a, b) => a - b)
 
   return playbackRates.length > 0 ? playbackRates : fallback
@@ -76,8 +76,9 @@ const volumeIsSettable = volumeProbe.volume === 0.5
 
 class PodcastPlayer extends HTMLElement {
   static #generatedIdCount = 0
-  static #currentPlayer // the player that last claimed the media session
+  static #currentPlayer // the player that last started playing
 
+  #internals = this.attachInternals()
   #built = false
   #audio
   #parts = {} // the controls, keyed by name
@@ -105,7 +106,7 @@ class PodcastPlayer extends HTMLElement {
     }
 
     this.#audio = this.querySelector('audio')
-    if (!this.#audio) return
+    if (!this.#audio) throw new Error('<podcast-player> needs an <audio> element inside it')
 
     this.#audio.controls = false
     this.#skipBack = parseSeconds(this.getAttribute('skip-back'), this.#skipBack)
@@ -113,7 +114,7 @@ class PodcastPlayer extends HTMLElement {
     this.#playbackRates = parsePlaybackRates(this.getAttribute('playback-rates'), this.#playbackRates)
 
     this.#authorLabel = this.getAttribute('aria-label')
-    this.setAttribute('role', 'group')
+    this.#internals.role = 'group' // a default: a role attribute of the author's own wins
     this.#buildHeader()
     this.#labelGroup()
     this.#renderControls()
@@ -191,6 +192,13 @@ class PodcastPlayer extends HTMLElement {
     }
 
     this.#parts.play.addEventListener('click', () => this.#togglePlay())
+
+    // Only one player plays at a time, so starting this one pauses the last one.
+    // This listener is added before the media session's, which relies on #currentPlayer.
+    this.#audio.addEventListener('play', () => {
+      if (PodcastPlayer.#currentPlayer !== this) PodcastPlayer.#currentPlayer?.audio.pause()
+      PodcastPlayer.#currentPlayer = this
+    })
 
     this.#audio.addEventListener('waiting', () => this.toggleAttribute('buffering', true))
     for (const type of ['playing', 'canplay', 'pause', 'emptied']) {
@@ -389,7 +397,6 @@ class PodcastPlayer extends HTMLElement {
     const artist = artistElement?.textContent.trim() || this.dataset.playerArtist || ''
     const artwork = artworkImage?.currentSrc || artworkImage?.src || this.dataset.playerArtwork
 
-    PodcastPlayer.#currentPlayer = this
     mediaSession.metadata = new MediaMetadata({
       title,
       artist,
@@ -441,7 +448,8 @@ class PodcastPlayer extends HTMLElement {
 
 /* Styles */
 
-// The stacked layout: the seek slider drops to its own row, and the volume slider goes
+// The stacked layout: the seek slider drops to its own row, and the volume slider goes.
+// Below 380px the duration goes too.
 const stackedRules = /* css */ `
       podcast-player [data-player-controls] {
         flex-wrap: wrap;
@@ -466,6 +474,12 @@ const stackedRules = /* css */ `
 
       podcast-player [data-player-volume] {
         display: none;
+      }
+
+      @container (width < 380px) {
+        podcast-player [data-player-duration] {
+          display: none;
+        }
       }
 `
 
@@ -530,6 +544,9 @@ const componentStyles = /* css */ `
       box-sizing: border-box;
       inline-size: 100%;
       container-type: inline-size;
+      /* A size container doesn't size itself from its content, so in a float, an inline-block,
+         a table cell or a fixed-position box it would shrink to nothing. Give it a width to report. */
+      contain-intrinsic-inline-size: 20rem;
       color: var(--_text);
       background: var(--_background);
       border: 1px solid var(--_border);
@@ -600,8 +617,8 @@ const componentStyles = /* css */ `
 
     /* Controls */
 
-    /* Playback controls follow the direction of time, not of reading, so they aren't
-       mirrored in a right-to-left page. Tabular numerals stop the time and the speed
+    /* By the usual media-player convention, playback controls aren't mirrored
+       in a right-to-left page. Tabular numerals stop the time and the speed
        shifting as their digits change. */
     podcast-player [data-player-controls] {
       direction: ltr;
@@ -766,16 +783,9 @@ const componentStyles = /* css */ `
 
     /* Layouts */
 
-    /* Unless --player-layout says otherwise, the player is stacked below 540px, and the
-       duration goes below 380px, leaving only the current time */
+    /* Unless --player-layout says otherwise, the player is stacked below 540px */
     @container (width < 540px) {
       ${stackedRules}
-    }
-
-    @container (width < 380px) {
-      podcast-player [data-player-duration] {
-        display: none;
-      }
     }
 
     /* --player-layout overrides that. These rules follow the narrow ones, so they win at any width. */
@@ -795,10 +805,6 @@ const componentStyles = /* css */ `
         display: none;
       }
     }
-  }
-
-  podcast-player * {
-    margin-block: 0;
   }
 `
 

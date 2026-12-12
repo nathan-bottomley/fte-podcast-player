@@ -2,6 +2,23 @@
   "name": "fte-podcast-player",
   "version": "0.7.0",
   "description": "A themable, accessible audio player custom element for podcast sites",
+  "keywords": [
+    "podcast",
+    "audio",
+    "audio-player",
+    "podcast-player",
+    "custom-element",
+    "web-component"
+  ],
+  "homepage": "https://github.com/nathan-bottomley/fte-podcast-player",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nathan-bottomley/fte-podcast-player.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nathan-bottomley/fte-podcast-player/issues"
+  },
+  "author": "Nathan Bottomley",
   "type": "module",
   "main": "podcast-player.js",
   "exports": "./podcast-player.js",
