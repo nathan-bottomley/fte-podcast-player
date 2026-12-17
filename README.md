@@ -40,6 +40,9 @@ The `<audio>` element must already be inside `<podcast-player>` when the player 
 
 Only one player plays at a time. Starting a player pauses any other player on the page.
 
+> [!IMPORTANT]
+> Give the `<audio>` element a `preload` attribute of `none` or `metadata`. Without one, Safari on iPhone ignores a seek made before the audio starts playing: `currentTime` reports the new position, but playback starts from the beginning. This affects the player's seek slider and skip buttons, and any script of your own that sets `currentTime`, such as a transcript that jumps to a line. It's a bug in WebKit, and it happens with a plain `<audio controls>` element too. Use `none` on a page with many players, because `metadata` fetches part of each audio file when the page loads.
+
 ## Including metadata in the player
 
 The player can also include episode metadata: the **title** of the episode, the name of the **artist** (usually the name of the podcast) and the podcast **artwork**. All of these are optional.
@@ -51,7 +54,7 @@ To show the title, artist and artwork in the player, add them as elements with t
   <p data-player-title>Episode title</p>
   <p data-player-artist>Podcast name</p>
   <img data-player-artwork src="/img/podcast-logo.jpg" alt="" width="96" height="96">
-  <audio controls><source src="…" type="audio/mpeg"></audio>
+  <audio controls preload="none"><source src="…" type="audio/mpeg"></audio>
 </podcast-player>
 ```
 
@@ -64,7 +67,7 @@ Any metadata you include in the player will also be visible on the lock screen o
 
 ```html
 <podcast-player data-player-title="Episode title" data-player-artist="Podcast name" data-player-artwork="/img/podcast-logo.jpg">
-  <audio controls><source src="…" type="audio/mpeg"></audio>
+  <audio controls preload="none"><source src="…" type="audio/mpeg"></audio>
 </podcast-player>
 ```
 
