@@ -77,6 +77,7 @@ const volumeIsSettable = volumeProbe.volume === 0.5
 class PodcastPlayer extends HTMLElement {
   static #generatedIdCount = 0
   static #currentPlayer // the player that last started playing
+  static observedAttributes = ['data-player-title']
 
   #internals = this.attachInternals()
   #built = false
@@ -86,6 +87,7 @@ class PodcastPlayer extends HTMLElement {
   #skipBack = 10 // "what did they just say?"
   #skipForward = 30 // "skip this ad"
   #authorLabel // the aria-label the author supplied, if any
+  #labelledFromAttribute = false // the player set aria-label from data-player-title
   #playbackRates = [0.7, 1, 1.2, 1.5, 1.7, 2]
 
   // The audio's own duration once it knows it, and the duration attribute until then
@@ -127,6 +129,11 @@ class PodcastPlayer extends HTMLElement {
     this.#built = true
   }
 
+  // Keep a label the player made from data-player-title up to date
+  attributeChangedCallback (name, oldValue, newValue) {
+    if (this.#labelledFromAttribute) this.setAttribute('aria-label', newValue || 'Audio player')
+  }
+
   // With an image, put it and the title and artist in a row, whatever order they were written in
   #buildHeader () {
     const artwork = this.querySelector('[data-player-artwork]')
@@ -163,6 +170,7 @@ class PodcastPlayer extends HTMLElement {
       this.setAttribute('aria-labelledby', title.id)
     } else {
       this.setAttribute('aria-label', this.dataset.playerTitle || 'Audio player') // a group needs a name
+      this.#labelledFromAttribute = true
     }
   }
 

@@ -36,7 +36,7 @@ In its **full** layout, the player has a play/pause button, skip back and skip f
 
 If `podcast-player.js` doesn't execute for some reason, the browser will still render the contents of the `<podcast-player>` element, including the standard `<audio controls>` element.
 
-The `<audio>` element must already be inside `<podcast-player>` when the player is added to the page. If you create a player in JavaScript, add its `<audio>` before you insert it. A player without one throws an error.
+The `<audio>` element must already be inside the `<podcast-player>` when the player is added to the page. If you create a player in JavaScript, add its `<audio>` before you insert it. A player without one throws an error.
 
 Only one player plays at a time. Starting a player pauses any other player on the page.
 
@@ -87,7 +87,7 @@ The `<podcast-player>` element supports the following attributes:
 
 All of these attributes are optional. The `data-player-*` attributes are read whenever they're needed, but all other attributes are read only once, when the player connects, and changing them has no effect.
 
-The player also sets two attributes on `<podcast-player>`: `playing` while audio plays and `buffering` while it waits for data. So `podcast-player[playing]` selects a player when its audio is playing, and `podcast-player[buffering]` selects a player that's waiting for data. Setting these attributes has no effect.
+The player also sets two attributes on the `<podcast-player>`: `playing` while audio plays and `buffering` while it waits for data. So `podcast-player[playing]` selects a player when its audio is playing, and `podcast-player[buffering]` selects a player that's waiting for data. Setting these attributes has no effect.
 
 ## API
 
@@ -152,7 +152,7 @@ The player fills the width of its container. In a container whose width is deter
 
 ### Custom properties
 
-Some aspects of the player `<podcast-player>` are controlled by custom properties. These  can be set on `podcast-player` or any ancestor.
+Some aspects of the `<podcast-player>` are controlled by custom properties. These can be set on `podcast-player` or any ancestor.
 
 #### Layout
 
@@ -197,7 +197,7 @@ Set `--player-text-color` and `--player-background-color`, and the rest follow. 
 
 #### Type
 
-The size of the text is the font size of `<podcast-player>` itself (default 0.875rem). The title, the time and the speed button all use that size, and the artist is a little smaller. To change it, set `font-size` on `podcast-player`.
+The size of the text is the font size of the `<podcast-player>` itself (default 0.875rem). The title, the time and the speed button all use that size, and the artist is a little smaller. To change it, set `font-size` on `podcast-player`.
 
 | Property | Controls |
 | --- | --- |

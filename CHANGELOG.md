@@ -2,6 +2,12 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.8.1 (2026-12-22)
+
+### Fixed
+
+- When a player takes its accessible name from its `data-player-title` attribute, changing that attribute now updates the name. It used to keep the name it had when it was added to the page.
+
 ## 0.8.0 (2026-12-12)
 
 ### Added
