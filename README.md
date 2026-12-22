@@ -41,7 +41,7 @@ The `<audio>` element must already be inside `<podcast-player>` when the player 
 Only one player plays at a time. Starting a player pauses any other player on the page.
 
 > [!IMPORTANT]
-> Give the `<audio>` element a `preload` attribute of `none` or `metadata`. Without one, Safari on iPhone ignores a seek made before the audio starts playing: `currentTime` reports the new position, but playback starts from the beginning. This affects the player's seek slider and skip buttons, and any script of your own that sets `currentTime`, such as a transcript that jumps to a line. It's a bug in WebKit, and it happens with a plain `<audio controls>` element too. Use `none` on a page with many players, because `metadata` fetches part of each audio file when the page loads.
+> You must provide the `<audio>` element with a `preload` attribute of either `none` or `metadata`. Use `none` on a page with many players, because `metadata` fetches part of each audio file when the page loads. Without this attribute, Safari on iOS will ignore any seek made before the audio starts playing, and playback will start from the beginning.
 
 ## Including metadata in the player
 
