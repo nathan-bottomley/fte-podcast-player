@@ -58,6 +58,14 @@ function parseSeconds (value, fallback) {
   return seconds > 0 ? seconds : fallback
 }
 
+function parseDuration (value, fallback) {
+  const parts = String(value ?? '').trim().split(':').map(Number)
+  if (parts.length > 3 || !parts.every(Number.isFinite)) return fallback
+
+  const seconds = parts.reduce((total, part) => total * 60 + part, 0)
+  return seconds > 0 ? seconds : fallback
+}
+
 function parsePlaybackRates (value, fallback) {
   const playbackRates = (value ?? '')
     .split(/\s+/)
@@ -93,7 +101,7 @@ class PodcastPlayer extends HTMLElement {
   // The audio's own duration once it knows it, and the duration attribute until then
   get #duration () {
     const fromAudio = this.#audio.duration
-    return Number.isFinite(fromAudio) ? fromAudio : parseSeconds(this.getAttribute('duration'), 0)
+    return Number.isFinite(fromAudio) ? fromAudio : parseDuration(this.getAttribute('duration'), 0)
   }
 
   /* Setting up */

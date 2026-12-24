@@ -2,6 +2,12 @@
 
 Until version 1.0, any minor release may contain breaking changes.
 
+## 0.9.0 (2026-12-24)
+
+### Changed
+
+- The `duration` attribute now accepts the `MM:SS` and `H:MM:SS` forms used in podcast feeds (`itunes:duration`) as well as a number of seconds. Before, `duration="1:10:07"` was read as 1 second.
+
 ## 0.8.1 (2026-12-22)
 
 ### Fixed

@@ -77,7 +77,7 @@ The `<podcast-player>` element supports the following attributes:
 
 | Attribute | Meaning |
 | --- | --- |
-| `duration` | Known duration in seconds, shown until the audio reports its own |
+| `duration` | Known duration, shown until the audio reports its own. Either a number of seconds (`2158`) or the `MM:SS` or `H:MM:SS` form that podcast feeds use (`35:58`, `1:10:07`) |
 | `playback-rates` | A space-separated list of playback rates cycled through by pressing the speed button (default `0.7 1 1.2 1.5 1.7 2`). Rates below 0.25 or above 4 are ignored, because some browsers mute the audio outside that range |
 | `skip-back` | Seconds skipped by the back button (default 10) |
 | `skip-forward` | Seconds skipped by the forward button (default 30) |
