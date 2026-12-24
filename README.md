@@ -41,7 +41,7 @@ The `<audio>` element must already be inside the `<podcast-player>` when the pla
 Only one player plays at a time. Starting a player pauses any other player on the page.
 
 > [!IMPORTANT]
-> You must provide the `<audio>` element with a `preload` attribute of either `none` or `metadata`. Use `none` on a page with many players, because `metadata` fetches part of each audio file when the page loads. Without this attribute, Safari on iOS will ignore any seek made before the audio starts playing, and playback will start from the beginning.
+> You must provide the `<audio>` element with a `preload` attribute of either `none` or `metadata`. Use `none` on a page with many players, because `metadata` fetches part of each audio file when the page loads. Without the `preload` attribute, Safari on iOS will ignore any seek made before the audio starts playing, and playback will start from the beginning instead.
 
 ## Including metadata in the player
 
