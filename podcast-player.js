@@ -472,9 +472,9 @@ const stackedRules = /* css */ `
         flex-basis: 100%;
       }
 
-      /* On its own row the slider needn't be a full touch-size tall; that only leaves a chin.
-         Its ends are inset roughly as far as the icons in the buttons above, and never less than
-         the player's padding. The attribute selectors outrank the generic range-input rule. */
+      /* On its own row the slider needn't be touch-size tall. Its ends line up roughly with the
+         icons above, and never less than the player's padding from the edge.
+         The attribute selectors outrank the generic range-input rule. */
       podcast-player input[type="range"][data-player-seek] {
         block-size: calc(var(--_touch) * 0.65);
         margin-inline: max(var(--_padding), calc((var(--_touch) - var(--_icon)) / 2));
@@ -565,12 +565,10 @@ const componentStyles = /* css */ `
 
     /* Title, artist and image */
 
-    /* The site's own title and artist elements. Their padding depends on the layout, below. */
     podcast-player [data-player-title] {
       margin: 0;
     }
 
-    /* The artist is smaller and lighter than the title */
     podcast-player [data-player-artist] {
       margin: 0;
       color: color-mix(in srgb, var(--_text) 70%, transparent);
@@ -591,7 +589,6 @@ const componentStyles = /* css */ `
       padding: var(--_text-gap) var(--_padding) var(--_padding);
     }
 
-    /* With an image, the player wraps it and the text in a header row */
     podcast-player [data-player-header] {
       display: flex;
       align-items: center;
@@ -613,8 +610,7 @@ const componentStyles = /* css */ `
       min-inline-size: 0;
     }
 
-    /* Beside the image, the header's padding gives the block spacing, so the text centres on the image.
-       The gap separates the text from the image. */
+    /* Beside the image, the header's padding gives the block spacing, so the text centres on the image */
     podcast-player [data-player-text] :is([data-player-title], [data-player-artist]) {
       padding-inline: var(--_gap) var(--_padding);
     }
@@ -636,8 +632,8 @@ const componentStyles = /* css */ `
       font-variant-numeric: tabular-nums;
     }
 
-    /* A button takes the player's type, which is also what a site's own button reset
-       does, so the size and the numerals can't be overridden by it */
+    /* The buttons inherit the player's font, as a site's button reset usually makes them do,
+       so the reset can't change their size or numerals */
     podcast-player [data-player-controls] button {
       display: grid;
       flex: none;
@@ -681,7 +677,6 @@ const componentStyles = /* css */ `
 
     /* Sliders */
 
-    /* Range inputs: the seek and volume sliders */
     podcast-player input[type="range"] {
       appearance: none;
       min-inline-size: 0;
@@ -762,7 +757,6 @@ const componentStyles = /* css */ `
 
     /* Messages */
 
-    /* Shown only when the audio has failed to load */
     podcast-player [data-player-error] {
       margin: 0;
       padding: 0 var(--_padding) var(--_padding);
@@ -784,7 +778,6 @@ const componentStyles = /* css */ `
 
     /* States */
 
-    /* The seek slider dims while the audio waits for data */
     podcast-player[buffering] [data-player-seek] {
       opacity: 0.7;
     }
@@ -805,7 +798,6 @@ const componentStyles = /* css */ `
       ${fullRules}
     }
 
-    /* Compact is the full row without the skip, mute, volume and speed controls */
     @container style(--player-layout: compact) {
       ${fullRules}
 
