@@ -2,24 +2,21 @@
 
 `<podcast-player>` is a lightweight, customisable and accessible audio player for use on podcast websites. It consists of a single JavaScript file with no dependencies.
 
-> [!WARNING]
-> `<podcast-player>` has not yet reached version 1.0, and so its API may change at any time. A stable version 1.0 will be released before the end of 2026.
-
 ## Install
 
-Because `<podcast-player>` is a single file, you can simply download it and include it on your site. Alternatively, you can `npm install` the package in your project, and get your build process to copy `node_modules/fte-podcast-player/podcast-player.js` into your output folder.
+Because `<podcast-player>` is a single file, you can simply download it and include it on your site. Alternatively, you can `npm install` the package in your project and get your build process to copy `node_modules/fte-podcast-player/podcast-player.js` into your output folder.
 
 ```sh
-npm install github:nathan-bottomley/fte-podcast-player#semver:^0.8.0
+npm install github:nathan-bottomley/fte-podcast-player#semver:^1.0.0
 ```
 
-You should make sure that `podcast-player.js` is loaded as an ES module.
+Make sure that `podcast-player.js` is loaded as an ES module.
 
 ```html
 <script type="module" src="/js/podcast-player.js"></script>
 ```
 
-## The `<podcast-player>` custom element
+## Usage
 
 `<podcast-player>` is a custom element which wraps an `<audio controls>` element and creates a customisable UI that can be used to control the audio.
 
@@ -29,21 +26,21 @@ You should make sure that `podcast-player.js` is loaded as an ES module.
 </podcast-player>
 ```
 
-In its **full** layout, the player has a play/pause button, skip back and skip forward buttons, the current time and total duration, a seek slider that shows the current position in the audio and allows it to be changed, a mute button, a volume slider, and a playback speed button. Two other layouts exist that hide some of these controls.
+The `<podcast-player>` must already contain an `<audio>` element when it is added to the page. If you create a player in JavaScript, add its `<audio>` element before you insert it. A player without one throws an error.
 
-> [!NOTE]
-> The volume slider will not be visible in environments like iOS that don't allow the volume of a web player to be set.
+The `<audio>` element should have a `controls` attribute, so that if `podcast-player.js` doesn't execute for some reason, the browser will still render its standard audio player UI.
 
-If `podcast-player.js` doesn't execute for some reason, the browser will still render the contents of the `<podcast-player>` element, including the standard `<audio controls>` element.
+The `<audio>` element must have a `preload` attribute of either `none` or `metadata`. Use `none` on a page with many players, because `metadata` fetches part of each audio file when the page loads. Without the `preload` attribute, Safari on iOS will ignore any seek made before the audio starts playing, and playback will start from the beginning instead.
 
-The `<audio>` element must already be inside the `<podcast-player>` when the player is added to the page. If you create a player in JavaScript, add its `<audio>` before you insert it. A player without one throws an error.
+## Controls
+
+In its **full** layout, the player has a play/pause button, skip back and skip forward buttons, the current time and total duration, a seek slider that shows the current position in the audio and allows it to be changed, a mute button, a volume slider, and a playback speed button. Two other layouts exist that hide some of these controls (see [Layout](#layout)).
+
+The volume slider will not be visible in environments like iOS that don't allow the volume of a web player to be set.
 
 Only one player plays at a time. Starting a player pauses any other player on the page.
 
-> [!IMPORTANT]
-> You must provide the `<audio>` element with a `preload` attribute of either `none` or `metadata`. Use `none` on a page with many players, because `metadata` fetches part of each audio file when the page loads. Without the `preload` attribute, Safari on iOS will ignore any seek made before the audio starts playing, and playback will start from the beginning instead.
-
-## Including metadata in the player
+## Metadata
 
 The player can also include episode metadata: the **title** of the episode, the name of the **artist** (usually the name of the podcast) and the podcast **artwork**. All of these are optional.
 
@@ -61,7 +58,7 @@ To show the title, artist and artwork in the player, add them as elements with t
 > [!NOTE]
 > You should give the `[data-player-artwork]` image an empty `alt` attribute if you specify the title or artist. The title or artist already says what the player is, so a screen reader can afford to skip the image.
 
-## Including metadata on the lock screen or in the notification controls
+## Lock screen and notification controls
 
 Any metadata you include in the player will also be visible on the lock screen or in the notification controls. If you don't want to include the metadata in the player, you can supply it as attributes of the `<podcast-player>` itself.
 
@@ -85,14 +82,14 @@ The `<podcast-player>` element supports the following attributes:
 | `data-player-artist` | The name shown under the title on the lock screen and in the notification controls, usually the name of the podcast |
 | `data-player-artwork` | The URL of the image shown on the lock screen and in the notification controls. A relative URL is resolved against the page's address |
 
-All of these attributes are optional. The `data-player-*` attributes are read whenever they're needed, but all other attributes are read only once, when the player connects, and changing them has no effect.
+All of these attributes are optional. The `data-player-*` attributes are read whenever they're needed, and the `duration` attribute is read whenever the display updates. All the other attributes are read only once, when the player connects, and changing them has no effect.
 
 The player also sets two attributes on the `<podcast-player>`: `playing` while audio plays and `buffering` while it waits for data. So `podcast-player[playing]` selects a player when its audio is playing, and `podcast-player[buffering]` selects a player that's waiting for data. Setting these attributes has no effect.
 
 ## API
 
 - `seekTo(seconds)` is a method that moves the playhead to `seconds`. The display updates straight away.
-- `audio` is a read-only property that returns the `<audio>` element inside the player. Use it to call `play()` and `pause()`, to read `currentTime`, to listen for events with `addEventListener()`, and so on.
+- `audio` is a read-only property that returns the `<audio>` element inside the player. You can use it to call `play()` and `pause()`, to read `currentTime`, to listen for events with `addEventListener()`, and so on.
 
 ## Accessibility
 
@@ -140,7 +137,7 @@ Each part of the player has its own `data-player-…` attribute to select it. Th
 | `[data-player-status]` | The visually hidden live region that announces speed changes |
 | `[data-player-error]` | The message "Audio failed to load", which is empty (and not displayed) unless the audio has failed |
 
-The player's styles are in a cascade layer called `podcast-player`, which is declared after the layers you have on your page. Your unlayered CSS overrides it, so it can style the player using the selectors listed above. If you want your layered CSS to override the player's styles, you can add `podcast-player` to your layer order to specify where it goes.
+The player's styles are in a cascade layer called `podcast-player`. That means that they are overridden by your unlayered CSS, which can style the player using the selectors listed above. If you want your layered CSS to override the player's styles, you can add `podcast-player` to your layer order to specify where it goes.
 
 ```css
 @layer reset, podcast-player, components;
@@ -235,7 +232,7 @@ podcast-player:not(:defined) {
 }
 ```
 
-With the default styling and only a title, the built player is about 5.2rem tall on a wide screen and about 7rem on a narrow one, where the seek slider moves to its own row. An image, an artist, or your own padding and font size change that. Measure your player in the browser's inspector, and use a media query if the two heights differ much.
+With the default styling and only a title, the built player is about 5.2rem tall on a wide screen and about 7rem on a narrow one, where the seek slider moves to its own row. An image, an artist, or your own padding and font size change that. Measure your player in the browser's inspector, and use a media query if the two heights are very different.
 
 If you use a `[data-player-artwork]` image, give it `width` and `height` attributes too, so that the player doesn't grow when the image loads.
 

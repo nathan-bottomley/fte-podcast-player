@@ -1,6 +1,10 @@
 # Changelog
 
-Until version 1.0, any minor release may contain breaking changes.
+From version 1.0, `<podcast-player>` follows [semantic versioning](https://semver.org): breaking changes come only in a new major version. Before 1.0, any minor release could contain breaking changes.
+
+## 1.0.0 (2026-12-28)
+
+The first stable release. The player is unchanged from 0.9.0.
 
 ## 0.9.0 (2026-12-24)
 
